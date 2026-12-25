@@ -479,11 +479,13 @@ abstract final class HomeMenuDummy {
               id: 'master_floor',
               label: 'Floor Master',
               icon: MenuSubIcon.layers,
+              route: '/master/floors',
             ),
             MenuSubItem(
               id: 'master_modifier',
               label: 'Modifier Master',
               icon: MenuSubIcon.tune,
+              route: '/master/modifiers',
             ),
             MenuSubItem(
               id: 'master_group',
@@ -515,6 +517,7 @@ abstract final class HomeMenuDummy {
               id: 'master_fa_group',
               label: 'FA Group Master',
               icon: MenuSubIcon.accountBalance,
+              route: '/master/fa-groups',
             ),
             MenuSubItem(
               id: 'master_account',
@@ -576,6 +579,7 @@ abstract final class HomeMenuDummy {
               id: 'master_units',
               label: 'Units',
               icon: MenuSubIcon.straighten,
+              route: '/master/units',
             ),
           ],
         ),
