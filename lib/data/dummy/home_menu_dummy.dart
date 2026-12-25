@@ -640,6 +640,7 @@ abstract final class HomeMenuDummy {
               id: 'util_bill_setup',
               label: 'Bill Setup',
               icon: MenuSubIcon.settings,
+              route: '/utilities/bill-setup',
             ),
             MenuSubItem(
               id: 'util_user_rights',

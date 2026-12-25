@@ -5,6 +5,7 @@ import '../../features/home/home_screen.dart';
 import '../../features/salesman/salesman_screen.dart';
 import '../../features/tables/table_screen.dart';
 import '../shell/pos_shell.dart';
+import 'utility_routes.dart';
 
 abstract final class AppRoutes {
   static const String home = '/';
@@ -38,6 +39,7 @@ final GoRouter appRouter = GoRouter(
           path: AppRoutes.tableMaster,
           builder: (context, state) => const TableScreen(),
         ),
+        ...utilityRoutes,
       ],
     ),
   ],
