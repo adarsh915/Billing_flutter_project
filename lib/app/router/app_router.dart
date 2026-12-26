@@ -21,6 +21,7 @@ import '../../features/tables/table_screen.dart';
 import '../../features/units/unit_screen.dart';
 import '../../features/users/user_screen.dart';
 import '../shell/pos_shell.dart';
+import 'utility_routes.dart';
 
 abstract final class AppRoutes {
   static const String home = '/';
