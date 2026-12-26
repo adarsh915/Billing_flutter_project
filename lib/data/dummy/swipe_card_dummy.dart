@@ -1,0 +1,65 @@
+import '../models/swipe_card.dart';
+
+/// Card type choices available in Swipe Card Master.
+const List<String> swipeCardTypeChoicesDummy = [
+  'Food Court',
+  'Prepaid',
+  'Loyalty',
+  'Membership',
+  'Staff',
+];
+
+/// Initial dummy swipe card records starting with `00004: AKASH NAGRATH` from the screenshot.
+const List<SwipeCard> initialSwipeCardsDummy = [
+  SwipeCard(
+    id: '00004',
+    cardName: 'AKASH NAGRATH',
+    cardType: 'Food Court',
+    points: 0,
+    customerMobile: '',
+    customerName: '',
+    address1: '',
+    address2: '',
+    discountPercent: 0,
+    bfFrom: '0',
+    bfTo: '9.3',
+    lunchFrom: '12.3',
+    lunchTo: '14.3',
+    dinnerFrom: '20',
+    dinnerTo: '21.3',
+  ),
+  SwipeCard(
+    id: '00005',
+    cardName: 'PRIYA SHARMA',
+    cardType: 'Loyalty',
+    points: 120,
+    customerMobile: '9876543210',
+    customerName: 'PRIYA SHARMA',
+    address1: 'Sector 18, Noida',
+    address2: 'Uttar Pradesh',
+    discountPercent: 5,
+    bfFrom: '0',
+    bfTo: '9.3',
+    lunchFrom: '12.3',
+    lunchTo: '14.3',
+    dinnerFrom: '20',
+    dinnerTo: '21.3',
+  ),
+  SwipeCard(
+    id: '00006',
+    cardName: 'RAHUL VERMA',
+    cardType: 'Prepaid',
+    points: 45,
+    customerMobile: '9811223344',
+    customerName: 'RAHUL VERMA',
+    address1: 'Block B, Connaught Place',
+    address2: 'New Delhi',
+    discountPercent: 0,
+    bfFrom: '0',
+    bfTo: '9.3',
+    lunchFrom: '12.3',
+    lunchTo: '14.3',
+    dinnerFrom: '20',
+    dinnerTo: '21.3',
+  ),
+];

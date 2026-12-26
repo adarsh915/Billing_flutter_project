@@ -15,6 +15,7 @@ import '../../core/widgets/navigation/pos_drawer.dart';
 import '../../core/widgets/navigation/top_menu_bar.dart';
 import '../../data/models/menu_action.dart';
 import '../../data/models/top_menu_item.dart';
+import '../../features/groups/widgets/group_master_dialog.dart';
 import '../router/app_router.dart';
 import 'navigation_provider.dart';
 
@@ -73,15 +74,33 @@ class PosShell extends ConsumerWidget {
     ref.read(openMenuIdProvider.notifier).close();
   }
 
-  void _onSubItemTap(
+  Future<void> _onSubItemTap(
     BuildContext context,
     WidgetRef ref,
     TopMenuItem menu,
     MenuSubItem subItem,
     MenuSubItem? parent,
-  ) {
+  ) async {
     ref.read(selectedMenuIdProvider.notifier).select(menu.id);
     ref.read(openMenuIdProvider.notifier).close();
+
+    if (subItem.id == 'master_group') {
+      final choice = await GroupMasterDialog.show(context);
+      if (choice == null || !context.mounted) return;
+      if (choice == GroupMasterChoice.department &&
+          GoRouter.maybeOf(context) != null) {
+        context.go(AppRoutes.departmentMaster);
+        return;
+      }
+      if (choice == GroupMasterChoice.menu &&
+          GoRouter.maybeOf(context) != null) {
+        context.go(AppRoutes.menuMaster);
+        return;
+      }
+      _showSelectionSnackBar(context, 'Group Master → ${choice.label}');
+      return;
+    }
+
     final path = parent != null
         ? '${menu.label} → ${parent.label} → ${subItem.label}'
         : '${menu.label} → ${subItem.label}';

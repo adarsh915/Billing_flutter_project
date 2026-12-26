@@ -496,11 +496,13 @@ abstract final class HomeMenuDummy {
               id: 'master_item',
               label: 'Item Master',
               icon: MenuSubIcon.inventory,
+              route: '/master/items',
             ),
             MenuSubItem(
               id: 'master_combo_item',
               label: 'Combo Item',
               icon: MenuSubIcon.fastfood,
+              route: '/master/combo-items',
             ),
           ],
         ),
@@ -512,6 +514,7 @@ abstract final class HomeMenuDummy {
               id: 'master_swipe_card',
               label: 'Swipe Card Master',
               icon: MenuSubIcon.creditCard,
+              route: '/master/swipe-cards',
             ),
             MenuSubItem(
               id: 'master_fa_group',
@@ -523,21 +526,25 @@ abstract final class HomeMenuDummy {
               id: 'master_account',
               label: 'Account Master',
               icon: MenuSubIcon.person,
+              route: '/master/accounts',
             ),
             MenuSubItem(
               id: 'master_branch',
               label: 'Branch Master',
               icon: MenuSubIcon.store,
+              route: '/master/branches',
             ),
             MenuSubItem(
               id: 'master_user',
               label: 'User Master',
               icon: MenuSubIcon.manageAccounts,
+              route: '/master/users',
             ),
             MenuSubItem(
               id: 'master_payment_mode',
               label: 'Payment Mode Master',
               icon: MenuSubIcon.payments,
+              route: '/master/payment-methods',
             ),
             MenuSubItem(
               id: 'master_sundry',
@@ -559,11 +566,13 @@ abstract final class HomeMenuDummy {
               id: 'master_barcode_printing',
               label: 'Barcode Printing',
               icon: MenuSubIcon.print,
+              route: '/master/barcode-printing',
             ),
             MenuSubItem(
               id: 'master_barcode_generation',
               label: 'Barcode Generation',
               icon: MenuSubIcon.qrCode,
+              route: '/master/barcode-generation',
             ),
             MenuSubItem(
               id: 'master_discounts',
@@ -574,6 +583,7 @@ abstract final class HomeMenuDummy {
               id: 'master_random_item',
               label: 'Random Item',
               icon: MenuSubIcon.shuffle,
+              route: '/master/random-items',
             ),
             MenuSubItem(
               id: 'master_units',
@@ -855,6 +865,7 @@ abstract final class HomeMenuDummy {
       id: 'print_label',
       label: 'Print Label',
       icon: MenuActionIcon.print,
+      route: '/master/barcode-printing',
     ),
     MenuAction(
       id: 'quotation',
