@@ -1,8 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_sizes.dart';
+import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_sizes.dart';
+import '../../../widgets/utility_popup_box.dart';
 
 /// Responsive vertical sizing tokens so all 3 columns fit with zero scroll at
 /// 1280x720 shell height (568px), laptop heights (>=650px), and 1920x1080 (928px)
@@ -46,9 +47,9 @@ class BillSetupMetrics {
   static const medium = BillSetupMetrics(
     inputHeight: 30,
     addressHeight: 42,
-    selectHeight: 25,
+    selectHeight: 27,
     companyBannerHeight: 33,
-    companyBoxHeight: 25,
+    companyBoxHeight: 27,
     rowPaddingV: 1.5,
     selectRowPaddingV: 1.5,
     rulesRowPaddingV: 3.25,
@@ -58,7 +59,7 @@ class BillSetupMetrics {
   static const regular = BillSetupMetrics(
     inputHeight: 33,
     addressHeight: 54,
-    selectHeight: 28,
+    selectHeight: 30,
     companyBannerHeight: 40,
     companyBoxHeight: 30,
     rowPaddingV: 1.5,
@@ -68,8 +69,8 @@ class BillSetupMetrics {
   );
 
   static BillSetupMetrics forHeight(double maxHeight) {
-    if (maxHeight >= 740) return regular;
-    if (maxHeight >= 650) return medium;
+    if (maxHeight >= 745) return regular;
+    if (maxHeight >= 660) return medium;
     return compact;
   }
 }
@@ -99,8 +100,114 @@ class BillSetupLeadingBadge extends StatelessWidget {
   }
 }
 
-/// Label + text input row using explicit `InputDecoration.constraints` so the visible
-/// border expands to full `metrics.inputHeight` (`29px` compact / `33px` regular).
+/// Shared focus-aware box wrapping a collapsed borderless `TextField` so text is
+/// cleanly vertically centered at any height and matches `BillSetupPopupBox` borders.
+class _BillSetupFieldBox extends StatefulWidget {
+  const _BillSetupFieldBox({
+    required this.controller,
+    required this.height,
+    required this.fontSize,
+    this.maxLines = 1,
+    this.textAlign = TextAlign.left,
+    this.keyboardType,
+    this.inputFormatters,
+    this.textColor,
+    this.fontWeight = FontWeight.w600,
+    this.horizontalPadding = AppSizes.spaceSm,
+  });
+
+  final TextEditingController controller;
+  final double height;
+  final double fontSize;
+  final int maxLines;
+  final TextAlign textAlign;
+  final TextInputType? keyboardType;
+  final List<TextInputFormatter>? inputFormatters;
+  final Color? textColor;
+  final FontWeight fontWeight;
+  final double horizontalPadding;
+
+  @override
+  State<_BillSetupFieldBox> createState() => _BillSetupFieldBoxState();
+}
+
+class _BillSetupFieldBoxState extends State<_BillSetupFieldBox> {
+  final FocusNode _focusNode = FocusNode();
+  bool _focused = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode.addListener(_onFocusChanged);
+  }
+
+  void _onFocusChanged() {
+    if (mounted && _focused != _focusNode.hasFocus) {
+      setState(() => _focused = _focusNode.hasFocus);
+    }
+  }
+
+  @override
+  void dispose() {
+    _focusNode
+      ..removeListener(_onFocusChanged)
+      ..dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final posColors = context.posColors;
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final isMulti = widget.maxLines > 1;
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => _focusNode.requestFocus(),
+      child: Container(
+        height: widget.height,
+        padding: EdgeInsets.symmetric(
+          horizontal: widget.horizontalPadding,
+          vertical: isMulti ? (widget.height >= 48 ? 3 : 2) : 0,
+        ),
+        alignment: isMulti ? Alignment.topLeft : Alignment.center,
+        decoration: BoxDecoration(
+          color: posColors.fieldBackground,
+          borderRadius: BorderRadius.circular(AppSizes.masterFieldRadius),
+          border: Border.all(
+            color: _focused ? posColors.accent : posColors.fieldBorder,
+            width: _focused ? 1.4 : 1.0,
+          ),
+        ),
+        child: TextField(
+          focusNode: _focusNode,
+          controller: widget.controller,
+          minLines: widget.maxLines,
+          maxLines: widget.maxLines,
+          textAlign: widget.textAlign,
+          textAlignVertical:
+              isMulti ? TextAlignVertical.top : TextAlignVertical.center,
+          keyboardType: widget.keyboardType,
+          inputFormatters: widget.inputFormatters,
+          style: textTheme.bodySmall?.copyWith(
+            fontSize: widget.fontSize,
+            height: isMulti ? 1.12 : 1.2,
+            color: widget.textColor ?? colorScheme.onSurface,
+            fontWeight: widget.fontWeight,
+          ),
+          decoration: const InputDecoration(
+            isCollapsed: true,
+            border: InputBorder.none,
+            contentPadding: EdgeInsets.zero,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Label + text input row using `_BillSetupFieldBox` for true vertical centering.
 class BillSetupTextRow extends StatelessWidget {
   const BillSetupTextRow({
     super.key,
@@ -132,180 +239,56 @@ class BillSetupTextRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final posColors = context.posColors;
-    final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final isMulti = maxLines > 1;
     final h = isMulti ? metrics.addressHeight : metrics.inputHeight;
 
-    final field = TextField(
+    final field = _BillSetupFieldBox(
       controller: controller,
-      minLines: maxLines,
+      height: h,
+      fontSize: metrics.fontSize,
       maxLines: maxLines,
       textAlign: textAlign,
-      textAlignVertical:
-          isMulti ? TextAlignVertical.top : TextAlignVertical.center,
       keyboardType: keyboardType,
       inputFormatters: inputFormatters,
-      style: textTheme.bodySmall?.copyWith(
-        fontSize: metrics.fontSize,
-        color: textColor ?? colorScheme.onSurface,
-        fontWeight: FontWeight.w600,
-      ),
-      decoration: InputDecoration(
-        isDense: true,
-        constraints: BoxConstraints(minHeight: h, maxHeight: h),
-        filled: true,
-        fillColor: posColors.fieldBackground,
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: AppSizes.spaceSm,
-          vertical: isMulti ? 3 : 6,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSizes.masterFieldRadius),
-          borderSide: BorderSide(color: posColors.fieldBorder),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSizes.masterFieldRadius),
-          borderSide: BorderSide(color: posColors.accent, width: 1.4),
-        ),
-      ),
+      textColor: textColor,
     );
 
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: metrics.rowPaddingV),
-      child: Row(
-        crossAxisAlignment:
-            isMulti ? CrossAxisAlignment.start : CrossAxisAlignment.center,
-        children: [
-          Padding(
-            padding: EdgeInsets.only(top: isMulti ? 5 : 0),
-            child: SizedBox(
-              width: labelWidth,
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.bodySmall?.copyWith(
-                  fontSize: 12,
-                  color: posColors.cardContent,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: AppSizes.spaceXs),
-          if (fieldWidth != null)
-            SizedBox(width: fieldWidth, child: field)
-          else
-            Expanded(child: field),
-          if (trailing != null) ...[
-            const SizedBox(width: AppSizes.spaceXs),
-            trailing!,
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// Contained dropdown box powered by `PopupMenuButton` so text and arrow stay inside the box.
-class BillSetupPopupBox<T> extends StatelessWidget {
-  const BillSetupPopupBox({
-    super.key,
-    required this.value,
-    required this.items,
-    required this.closedLabel,
-    required this.itemLabelBuilder,
-    required this.onSelected,
-    this.width,
-    this.height = 24,
-    this.fontSize = 12.5,
-  });
-
-  final T value;
-  final List<T> items;
-  final String closedLabel;
-  final String Function(T) itemLabelBuilder;
-  final ValueChanged<T> onSelected;
-  final double? width;
-  final double height;
-  final double fontSize;
-
-  @override
-  Widget build(BuildContext context) {
-    final posColors = context.posColors;
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    final box = Container(
-      width: width,
-      height: height,
-      padding: const EdgeInsets.symmetric(horizontal: AppSizes.spaceSm),
-      decoration: BoxDecoration(
-        color: posColors.fieldBackground,
-        borderRadius: BorderRadius.circular(AppSizes.masterFieldRadius),
-        border: Border.all(color: posColors.fieldBorder),
-      ),
-      child: Row(
-        children: [
-          Expanded(
+    final row = Row(
+      crossAxisAlignment:
+          isMulti ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+      children: [
+        Padding(
+          padding: EdgeInsets.only(top: isMulti ? 5 : 0),
+          child: SizedBox(
+            width: labelWidth,
             child: Text(
-              closedLabel,
+              label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: textTheme.bodySmall?.copyWith(
-                fontSize: fontSize,
-                color: colorScheme.onSurface,
+                fontSize: 12,
+                color: posColors.cardContent,
                 fontWeight: FontWeight.w700,
               ),
             ),
           ),
-          Icon(
-            Icons.keyboard_arrow_down_rounded,
-            size: 16,
-            color: posColors.cardContent,
-          ),
+        ),
+        const SizedBox(width: AppSizes.spaceXs),
+        if (fieldWidth != null)
+          SizedBox(width: fieldWidth, child: field)
+        else
+          Expanded(child: field),
+        if (trailing != null) ...[
+          const SizedBox(width: AppSizes.spaceXs),
+          trailing!,
         ],
-      ),
+      ],
     );
 
-    return PopupMenuButton<T>(
-      initialValue: value,
-      onSelected: onSelected,
-      tooltip: '',
-      padding: EdgeInsets.zero,
-      color: colorScheme.surface,
-      itemBuilder: (context) => [
-        for (final item in items)
-          PopupMenuItem<T>(
-            value: item,
-            height: 34,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (item == value)
-                  Icon(Icons.check_rounded, size: 15, color: posColors.accent)
-                else
-                  const SizedBox(width: 15),
-                const SizedBox(width: AppSizes.spaceXs),
-                Flexible(
-                  child: Text(
-                    itemLabelBuilder(item),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.bodySmall?.copyWith(
-                      fontSize: 12.5,
-                      color: colorScheme.onSurface,
-                      fontWeight:
-                          item == value ? FontWeight.w700 : FontWeight.w500,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-      ],
-      child: box,
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: metrics.rowPaddingV),
+      child: isMulti ? row : SizedBox(height: h, child: row),
     );
   }
 }
@@ -351,7 +334,7 @@ class BillSetupYesNoRow extends StatelessWidget {
       ),
     );
 
-    final dropdown = BillSetupPopupBox<bool>(
+    final dropdown = UtilityPopupBox<bool>(
       value: value,
       items: const [true, false],
       closedLabel: value ? 'Y' : 'N',
@@ -439,7 +422,7 @@ class BillSetupDropdownRow<T> extends StatelessWidget {
       ),
     );
 
-    final dropdown = BillSetupPopupBox<T>(
+    final dropdown = UtilityPopupBox<T>(
       value: value,
       items: items,
       closedLabel: closedLabelBuilder != null
@@ -512,7 +495,6 @@ class BillSetupNumberRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final posColors = context.posColors;
-    final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
     return Padding(
@@ -524,6 +506,7 @@ class BillSetupNumberRow extends StatelessWidget {
       child: SizedBox(
         height: metrics.inputHeight,
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             if (icon != null) ...[
               BillSetupLeadingBadge(icon: icon!),
@@ -544,40 +527,15 @@ class BillSetupNumberRow extends StatelessWidget {
             const SizedBox(width: AppSizes.spaceXs),
             SizedBox(
               width: fieldWidth,
-              child: TextField(
+              child: _BillSetupFieldBox(
                 controller: controller,
+                height: metrics.inputHeight,
+                fontSize: metrics.fontSize,
                 textAlign: textAlign,
-                textAlignVertical: TextAlignVertical.center,
                 keyboardType: keyboardType,
                 inputFormatters: inputFormatters,
-                style: textTheme.bodySmall?.copyWith(
-                  fontSize: metrics.fontSize,
-                  color: textColor ?? colorScheme.onSurface,
-                  fontWeight: FontWeight.w700,
-                ),
-                decoration: InputDecoration(
-                  isDense: true,
-                  constraints: BoxConstraints(
-                    minHeight: metrics.inputHeight,
-                    maxHeight: metrics.inputHeight,
-                  ),
-                  filled: true,
-                  fillColor: posColors.fieldBackground,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: AppSizes.spaceSm,
-                    vertical: 6,
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius:
-                        BorderRadius.circular(AppSizes.masterFieldRadius),
-                    borderSide: BorderSide(color: posColors.fieldBorder),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius:
-                        BorderRadius.circular(AppSizes.masterFieldRadius),
-                    borderSide: BorderSide(color: posColors.accent, width: 1.4),
-                  ),
-                ),
+                textColor: textColor,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ],
@@ -617,43 +575,19 @@ class BillSetupPairedRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final posColors = context.posColors;
-    final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
     Widget box(TextEditingController ctrl, List<TextInputFormatter>? fmt) {
       return Expanded(
-        child: TextField(
+        child: _BillSetupFieldBox(
           controller: ctrl,
+          height: metrics.inputHeight,
+          fontSize: metrics.fontSize,
           textAlign: TextAlign.right,
-          textAlignVertical: TextAlignVertical.center,
           keyboardType: TextInputType.number,
           inputFormatters: fmt,
-          style: textTheme.bodySmall?.copyWith(
-            fontSize: metrics.fontSize,
-            color: colorScheme.onSurface,
-            fontWeight: FontWeight.w700,
-          ),
-          decoration: InputDecoration(
-            isDense: true,
-            constraints: BoxConstraints(
-              minHeight: metrics.inputHeight,
-              maxHeight: metrics.inputHeight,
-            ),
-            filled: true,
-            fillColor: posColors.fieldBackground,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: AppSizes.spaceXs,
-              vertical: 6,
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppSizes.masterFieldRadius),
-              borderSide: BorderSide(color: posColors.fieldBorder),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppSizes.masterFieldRadius),
-              borderSide: BorderSide(color: posColors.accent, width: 1.4),
-            ),
-          ),
+          fontWeight: FontWeight.w700,
+          horizontalPadding: AppSizes.spaceXs,
         ),
       );
     }

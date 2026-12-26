@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:smartserv_pos/core/theme/app_theme.dart';
 import 'package:smartserv_pos/core/utils/money.dart';
 import 'package:smartserv_pos/data/repositories/bill_setup_repository.dart';
-import 'package:smartserv_pos/features/utilities/bill_setup_screen.dart';
-import 'package:smartserv_pos/features/utilities/providers/bill_setup_provider.dart';
+import 'package:smartserv_pos/features/utilities/bill_setup/presentation/providers/bill_setup_provider.dart';
+import 'package:smartserv_pos/features/utilities/bill_setup/presentation/screens/bill_setup_screen.dart';
 
 Widget _buildBillSetupTestApp({
   required Size size,

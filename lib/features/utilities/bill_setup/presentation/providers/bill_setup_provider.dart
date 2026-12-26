@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../data/models/bill_setup.dart';
-import '../../../data/repositories/bill_setup_repository.dart';
+import '../../../../../data/models/bill_setup.dart';
+import '../../../../../data/repositories/bill_setup_repository.dart';
 
 final billSetupRepositoryProvider = Provider<BillSetupRepository>(
   (ref) => DummyBillSetupRepository(),

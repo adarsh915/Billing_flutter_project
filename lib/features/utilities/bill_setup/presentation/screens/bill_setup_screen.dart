@@ -3,19 +3,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/router/app_router.dart';
-import '../../core/shortcuts/master_shortcuts.dart';
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_sizes.dart';
-import '../../core/utils/money.dart';
-import '../../core/widgets/confirm_dialog.dart';
-import '../../core/widgets/error_state.dart';
-import '../../core/widgets/loading_state.dart';
-import '../../data/models/bill_setup.dart';
-import 'providers/bill_setup_provider.dart';
-import 'widgets/bill_setup_company_column.dart';
-import 'widgets/bill_setup_controls.dart';
-import 'widgets/bill_setup_rules_columns.dart';
+import '../../../../../app/router/app_router.dart';
+import '../../../../../core/shortcuts/master_shortcuts.dart';
+import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_sizes.dart';
+import '../../../../../core/utils/money.dart';
+import '../../../../../core/widgets/confirm_dialog.dart';
+import '../../../../../core/widgets/error_state.dart';
+import '../../../../../core/widgets/loading_state.dart';
+import '../../../../../data/models/bill_setup.dart';
+import '../../../widgets/utility_action_card.dart';
+import '../providers/bill_setup_provider.dart';
+import '../widgets/bill_setup_company_column.dart';
+import '../widgets/bill_setup_controls.dart';
+import '../widgets/bill_setup_rules_columns.dart';
 
 /// Bill Setup screen under Utilities, hosted inside `PosShell`.
 class BillSetupScreen extends ConsumerStatefulWidget {
@@ -138,9 +139,11 @@ class _BillSetupScreenState extends ConsumerState<BillSetupScreen> {
       int.tryParse(ctrl.text.trim()) ?? fallback;
 
   BillSetup _collectDraft(BillSetup base) {
-    final pointPaise = Money.parseRupeesToPaise(_pointAmountCtrl.text) ??
+    final pointPaise =
+        Money.parseRupeesToPaise(_pointAmountCtrl.text) ??
         base.pointValueAmountPaise;
-    final cardPaise = Money.parseRupeesToPaise(_smartCardCostCtrl.text) ??
+    final cardPaise =
+        Money.parseRupeesToPaise(_smartCardCostCtrl.text) ??
         base.smartCardCostPaise;
 
     return base.copyWith(
@@ -288,17 +291,13 @@ class _BillSetupScreenState extends ConsumerState<BillSetupScreen> {
     }
 
     return CallbackShortcuts(
-      bindings: {
-        MasterShortcuts.save: _onSave,
-        MasterShortcuts.exit: _onExit,
-      },
+      bindings: {MasterShortcuts.save: _onSave, MasterShortcuts.exit: _onExit},
       child: Focus(
         autofocus: true,
         child: ColoredBox(
           color: posColors.pageBackground,
           child: setupAsync.when(
-            loading: () =>
-                const LoadingState(message: 'Loading Bill Setup...'),
+            loading: () => const LoadingState(message: 'Loading Bill Setup...'),
             error: (_, _) => ErrorState(
               message: 'Unable to load Bill Setup configuration.',
               onRetry: () => ref.invalidate(billSetupProvider),
@@ -308,7 +307,9 @@ class _BillSetupScreenState extends ConsumerState<BillSetupScreen> {
 
               return LayoutBuilder(
                 builder: (context, constraints) {
-                  final metrics = BillSetupMetrics.forHeight(constraints.maxHeight);
+                  final metrics = BillSetupMetrics.forHeight(
+                    constraints.maxHeight,
+                  );
 
                   final col1 = BillSetupCompanyColumn(
                     metrics: metrics,
@@ -397,14 +398,18 @@ class _BillSetupScreenState extends ConsumerState<BillSetupScreen> {
                         ),
                         decoration: BoxDecoration(
                           color: Theme.of(context).colorScheme.surface,
-                          borderRadius:
-                              BorderRadius.circular(AppSizes.radiusCard),
+                          borderRadius: BorderRadius.circular(
+                            AppSizes.radiusCard,
+                          ),
                           border: Border.all(color: posColors.cardBorder),
                           boxShadow: [
                             BoxShadow(
                               color: posColors.cardShadow,
                               blurRadius: AppSizes.cardShadowBlur,
-                              offset: const Offset(0, AppSizes.cardShadowOffsetY),
+                              offset: const Offset(
+                                0,
+                                AppSizes.cardShadowOffsetY,
+                              ),
                             ),
                           ],
                         ),
@@ -504,7 +509,7 @@ class _BillSetupActionsBlock extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: _BillSetupBigButton(
+              child: UtilityActionCard(
                 icon: Icons.save_rounded,
                 label: saving ? 'Saving...' : 'Save',
                 shortcut: 'F12',
@@ -515,7 +520,7 @@ class _BillSetupActionsBlock extends StatelessWidget {
             ),
             const SizedBox(width: AppSizes.spaceMd),
             Expanded(
-              child: _BillSetupBigButton(
+              child: UtilityActionCard(
                 icon: Icons.cancel_rounded,
                 label: 'Exit',
                 shortcut: 'ESC',
@@ -585,70 +590,6 @@ class _BillSetupActionsBlock extends StatelessWidget {
   }
 }
 
-class _BillSetupBigButton extends StatelessWidget {
-  const _BillSetupBigButton({
-    required this.icon,
-    required this.label,
-    required this.shortcut,
-    required this.backgroundColor,
-    required this.foregroundColor,
-    required this.onPressed,
-  });
-
-  final IconData icon;
-  final String label;
-  final String shortcut;
-  final Color backgroundColor;
-  final Color foregroundColor;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final posColors = context.posColors;
-    final textTheme = Theme.of(context).textTheme;
-    final radius = BorderRadius.circular(AppSizes.radiusCard);
-
-    return SizedBox(
-      height: 88,
-      child: Material(
-        color: backgroundColor,
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: BorderSide(color: foregroundColor.withValues(alpha: 0.35)),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onPressed,
-          borderRadius: radius,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 32, color: foregroundColor),
-              const SizedBox(height: AppSizes.spaceXs),
-              Text(
-                label,
-                style: textTheme.bodyMedium?.copyWith(
-                  fontSize: 13.5,
-                  color: posColors.cardContent,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              Text(
-                '[$shortcut]',
-                style: textTheme.bodySmall?.copyWith(
-                  fontSize: 12,
-                  color: posColors.cardContent,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _ExtraPrintSettingsDialog extends StatefulWidget {
   const _ExtraPrintSettingsDialog({required this.initial});
 
@@ -671,8 +612,9 @@ class _ExtraPrintSettingsDialogState extends State<_ExtraPrintSettingsDialog> {
   void initState() {
     super.initState();
     _state = widget.initial;
-    _stockIssueCtrl =
-        TextEditingController(text: '${_state.startStockIssueNo}');
+    _stockIssueCtrl = TextEditingController(
+      text: '${_state.startStockIssueNo}',
+    );
     _numBillsCtrl = TextEditingController(text: '${_state.numberOfBills}');
     _numKotsCtrl = TextEditingController(text: '${_state.numberOfKots}');
   }
@@ -723,9 +665,8 @@ class _ExtraPrintSettingsDialogState extends State<_ExtraPrintSettingsDialog> {
               icon: Icons.print_rounded,
               label: 'Bill Print Y/N :',
               value: _state.billPrintEnabled,
-              onChanged: (v) => setState(
-                () => _state = _state.copyWith(billPrintEnabled: v),
-              ),
+              onChanged: (v) =>
+                  setState(() => _state = _state.copyWith(billPrintEnabled: v)),
             ),
             BillSetupYesNoRow(
               icon: Icons.list_alt_rounded,
@@ -754,7 +695,8 @@ class _ExtraPrintSettingsDialogState extends State<_ExtraPrintSettingsDialog> {
           onPressed: () {
             Navigator.of(context).pop(
               _state.copyWith(
-                startStockIssueNo: int.tryParse(_stockIssueCtrl.text) ??
+                startStockIssueNo:
+                    int.tryParse(_stockIssueCtrl.text) ??
                     _state.startStockIssueNo,
                 numberOfBills:
                     int.tryParse(_numBillsCtrl.text) ?? _state.numberOfBills,

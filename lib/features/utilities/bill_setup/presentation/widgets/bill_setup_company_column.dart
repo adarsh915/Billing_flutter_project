@@ -1,9 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_sizes.dart';
-import '../../../data/models/bill_setup.dart';
+import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_sizes.dart';
+import '../../../../../data/models/bill_setup.dart';
+import '../../../widgets/utility_popup_box.dart';
 import 'bill_setup_controls.dart';
 
 /// Single-stack Column 1 scaling cleanly via `BillSetupMetrics` with zero vertical scroll.
@@ -99,7 +100,7 @@ class BillSetupCompanyColumn extends StatelessWidget {
               ),
               const SizedBox(width: AppSizes.spaceMd),
               Expanded(
-                child: BillSetupPopupBox<String>(
+                child: UtilityPopupBox<String>(
                   value: setup.companyName,
                   items: companyItems,
                   closedLabel: setup.companyName,
@@ -130,7 +131,7 @@ class BillSetupCompanyColumn extends StatelessWidget {
           label: 'Address :',
           labelWidth: _labelWidth,
           controller: addressCtrl,
-          maxLines: 2,
+          maxLines: metrics.addressHeight >= 48 ? 3 : 2,
         ),
         BillSetupTextRow(
           metrics: metrics,
@@ -167,7 +168,7 @@ class BillSetupCompanyColumn extends StatelessWidget {
           label: 'Amt/Qty Flag :',
           labelWidth: _labelWidth,
           alignLeftWithLabelWidth: true,
-          fieldWidth: _numberBoxWidth,
+          fieldWidth: _yesNoWidth,
           value: setup.amtQtyFlag,
           items: AmtQtyFlag.values,
           closedLabelBuilder: (v) => v.code,

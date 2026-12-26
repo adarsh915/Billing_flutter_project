@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../data/models/bill_setup.dart';
+import '../../../../../data/models/bill_setup.dart';
 import 'bill_setup_controls.dart';
 
 /// Column 2 of Bill Setup scaling cleanly via `BillSetupMetrics`.

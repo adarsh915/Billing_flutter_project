@@ -629,6 +629,7 @@ abstract final class HomeMenuDummy {
               id: 'util_group_setup',
               label: 'Group Setup',
               icon: MenuSubIcon.category,
+              route: '/utilities/group-setup',
             ),
             MenuSubItem(
               id: 'util_data_initialization',
@@ -650,11 +651,13 @@ abstract final class HomeMenuDummy {
               id: 'util_user_rights',
               label: 'User Rights',
               icon: MenuSubIcon.security,
+              route: '/utilities/user-rights',
             ),
             MenuSubItem(
               id: 'util_log_report',
               label: 'Log Report',
               icon: MenuSubIcon.history,
+              route: '/utilities/log-report',
             ),
             MenuSubItem(
               id: 'util_color_setup',
@@ -681,6 +684,7 @@ abstract final class HomeMenuDummy {
               id: 'util_item_merging',
               label: 'Item Merging',
               icon: MenuSubIcon.merge,
+              route: '/utilities/item-merging',
             ),
             MenuSubItem(
               id: 'util_stock_recalculation',
@@ -701,11 +705,13 @@ abstract final class HomeMenuDummy {
               id: 'util_update_tax',
               label: 'Update Tax',
               icon: MenuSubIcon.percent,
+              route: '/utilities/update-tax',
             ),
             MenuSubItem(
               id: 'util_sql_query',
               label: 'SQL Query',
               icon: MenuSubIcon.terminal,
+              route: '/utilities/sql-query',
             ),
           ],
         ),
@@ -717,11 +723,13 @@ abstract final class HomeMenuDummy {
               id: 'util_import_master_excel',
               label: 'Import Master from Excel',
               icon: MenuSubIcon.uploadFile,
+              route: '/utilities/import-master',
             ),
             MenuSubItem(
               id: 'util_export_to_tally',
               label: 'Export to Tally',
               icon: MenuSubIcon.download,
+              route: '/utilities/export-tally',
             ),
             MenuSubItem(
               id: 'util_sms_gateway',
@@ -732,11 +740,13 @@ abstract final class HomeMenuDummy {
               id: 'util_import_sale',
               label: 'Import Sale',
               icon: MenuSubIcon.uploadFile,
+              route: '/utilities/import-sale',
             ),
             MenuSubItem(
               id: 'util_import_other_db',
               label: 'Import Database from Other Database',
               icon: MenuSubIcon.storage,
+              route: '/utilities/import-database',
             ),
             MenuSubItem(
               id: 'util_sync_master_main_pos',
