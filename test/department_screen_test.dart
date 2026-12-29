@@ -30,7 +30,7 @@ Widget _buildDepartmentTestApp({
 }
 
 void main() {
-  testWidgets('loads Department Master with BASKET and lookup at 1280x720',
+  testWidgets('loads Department Master with Ghee and new fields at 1280x720',
       (tester) async {
     const size = Size(1280, 720);
     tester.view.physicalSize = size;
@@ -46,13 +46,17 @@ void main() {
     expect(find.text('Department Master'), findsOneWidget);
     expect(find.text('Manage Departments'), findsOneWidget);
     expect(find.text('Department Code :'), findsOneWidget);
-    expect(find.text('BASKET'), findsWidgets);
-    expect(find.text('Default Counter'), findsOneWidget);
+    expect(find.text('DEPARTMENT * :'), findsOneWidget);
+    expect(find.text('Kitchen Printer Name :'), findsOneWidget);
+    expect(find.text('Print Your Number :'), findsOneWidget);
+    expect(find.text('Discount % :'), findsOneWidget);
+    expect(find.text('Update discount'), findsOneWidget);
+    expect(find.text('Ghee'), findsWidgets);
     expect(find.text('LOOK-UP'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Add requires MENU name, picks counter, and saves department',
+  testWidgets('Add requires DEPARTMENT name and saves new department fields',
       (tester) async {
     const size = Size(1280, 720);
     tester.view.physicalSize = size;
@@ -70,20 +74,22 @@ void main() {
 
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
-    expect(find.text('MENU name is required'), findsOneWidget);
+    expect(find.text('DEPARTMENT name is required'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).at(1), 'DESSERTS');
-    await tester.tap(find.text('?'));
-    await tester.pumpAndSettle();
-    expect(find.text('COUNTER LOOK-UP'), findsOneWidget);
-    await tester.tap(find.text('Bakery Counter'));
+    await tester.enterText(find.byType(TextField).at(2), 'SWEETS_PRINTER');
+    await tester.enterText(find.byType(TextField).at(3), '12');
+    await tester.tap(
+      find.byKey(const ValueKey('dept_update_discount_checkbox')),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
     expect(find.text('DESSERTS'), findsWidgets);
-    expect(find.text('Bakery Counter'), findsOneWidget);
+    expect(find.text('SWEETS_PRINTER'), findsOneWidget);
+    expect(find.text('12'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

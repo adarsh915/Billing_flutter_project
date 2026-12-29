@@ -16,7 +16,7 @@ import '../../core/widgets/master/master_scaffold.dart';
 import '../../core/widgets/master/record_navigator.dart';
 import '../../data/models/department.dart';
 import 'providers/department_provider.dart';
-import 'widgets/department_form.dart';
+import 'widgets/department_fields_form.dart';
 
 /// Department Master CRUD screen opened from Group Master → DEPARTMENT.
 class DepartmentScreen extends ConsumerStatefulWidget {
@@ -29,13 +29,12 @@ class DepartmentScreen extends ConsumerStatefulWidget {
 class _DepartmentScreenState extends ConsumerState<DepartmentScreen> {
   final TextEditingController _idController = TextEditingController();
   final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _locationController = TextEditingController();
-  final TextEditingController _counterIdController = TextEditingController();
-  final TextEditingController _counterNameController = TextEditingController();
+  final TextEditingController _printerNameController = TextEditingController();
+  final TextEditingController _discountController = TextEditingController();
   final FocusNode _nameFocusNode = FocusNode();
 
-  bool _displayOnScreen = true;
-  int _colorValue = 0xFFFFFFFF;
+  bool _printYourNumber = false;
+  bool _updateDiscount = false;
   String? _nameError;
   String? _loadedRecordId;
   bool _lookupInitialized = false;
@@ -43,11 +42,6 @@ class _DepartmentScreenState extends ConsumerState<DepartmentScreen> {
   static const List<AppDataColumn> _departmentLookupColumns = [
     AppDataColumn(label: 'DEPARTMENT', flex: 3),
     AppDataColumn(label: 'CODE', width: 72),
-  ];
-
-  static const List<AppDataColumn> _counterLookupColumns = [
-    AppDataColumn(label: 'COUNTER', flex: 3),
-    AppDataColumn(label: 'ID', width: 68),
   ];
 
   @override
@@ -69,37 +63,30 @@ class _DepartmentScreenState extends ConsumerState<DepartmentScreen> {
   void dispose() {
     _idController.dispose();
     _nameController.dispose();
-    _locationController.dispose();
-    _counterIdController.dispose();
-    _counterNameController.dispose();
+    _printerNameController.dispose();
+    _discountController.dispose();
     _nameFocusNode.dispose();
     super.dispose();
   }
 
-  void _populateFromRecord(
-    Department? record,
-    List<CounterLookupOption> counters,
-  ) {
+  void _populateFromRecord(Department? record) {
     if (record == null) {
       _idController.clear();
       _nameController.clear();
-      _locationController.text = '1';
-      _counterIdController.text = '0';
-      _counterNameController.text = resolveCounterName(counters, '0');
-      _displayOnScreen = true;
-      _colorValue = 0xFFFFFFFF;
+      _printerNameController.clear();
+      _discountController.text = '0';
+      _printYourNumber = false;
+      _updateDiscount = false;
       _loadedRecordId = null;
       return;
     }
 
     _idController.text = record.id;
     _nameController.text = record.name;
-    _locationController.text = record.displayLocation.toString();
-    _counterIdController.text = record.counterId;
-    _counterNameController.text =
-        resolveCounterName(counters, record.counterId);
-    _displayOnScreen = record.displayOnScreen;
-    _colorValue = record.colorValue;
+    _printerNameController.text = record.kitchenPrinterName;
+    _discountController.text = record.discountPercent.toString();
+    _printYourNumber = record.printYourNumber;
+    _updateDiscount = record.updateDiscount;
     _loadedRecordId = record.id;
   }
 
@@ -114,17 +101,13 @@ class _DepartmentScreenState extends ConsumerState<DepartmentScreen> {
     return '${maxId + 1}';
   }
 
-  void _clearForNew(
-    List<Department> records,
-    List<CounterLookupOption> counters,
-  ) {
+  void _clearForNew(List<Department> records) {
     _idController.text = _nextDepartmentId(records);
     _nameController.clear();
-    _locationController.text = '1';
-    _counterIdController.text = '0';
-    _counterNameController.text = resolveCounterName(counters, '0');
-    _displayOnScreen = true;
-    _colorValue = 0xFFFFFFFF;
+    _printerNameController.clear();
+    _discountController.text = '0';
+    _printYourNumber = false;
+    _updateDiscount = false;
     _nameError = null;
     _loadedRecordId = null;
   }
@@ -142,39 +125,33 @@ class _DepartmentScreenState extends ConsumerState<DepartmentScreen> {
       );
   }
 
-  void _onAdd(
-    List<Department> records,
-    List<CounterLookupOption> counters,
-  ) {
+  void _onAdd(List<Department> records) {
     if (ref.read(departmentModeProvider) != DepartmentFormMode.view) return;
     ref.read(departmentModeProvider.notifier).setMode(DepartmentFormMode.add);
-    setState(() => _clearForNew(records, counters));
+    setState(() => _clearForNew(records));
     _nameFocusNode.requestFocus();
   }
 
-  void _onEdit(
-    List<Department> records,
-    List<CounterLookupOption> counters,
-  ) {
+  void _onEdit(List<Department> records) {
     if (ref.read(departmentModeProvider) != DepartmentFormMode.view ||
         records.isEmpty) {
       return;
     }
     final selected = ref.read(selectedDepartmentProvider);
     if (selected == null) return;
-    _populateFromRecord(selected, counters);
+    _populateFromRecord(selected);
     setState(() => _nameError = null);
     ref.read(departmentModeProvider.notifier).setMode(DepartmentFormMode.edit);
     _nameFocusNode.requestFocus();
   }
 
-  Future<void> _onSave(List<CounterLookupOption> counters) async {
+  Future<void> _onSave() async {
     final mode = ref.read(departmentModeProvider);
     if (mode == DepartmentFormMode.view) return;
 
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      setState(() => _nameError = 'MENU name is required');
+      setState(() => _nameError = 'DEPARTMENT name is required');
       _nameFocusNode.requestFocus();
       return;
     }
@@ -182,12 +159,10 @@ class _DepartmentScreenState extends ConsumerState<DepartmentScreen> {
     final record = Department(
       id: _idController.text.trim(),
       name: name,
-      displayOnScreen: _displayOnScreen,
-      displayLocation: int.tryParse(_locationController.text.trim()) ?? 1,
-      colorValue: _colorValue,
-      counterId: _counterIdController.text.trim().isEmpty
-          ? '0'
-          : _counterIdController.text.trim(),
+      kitchenPrinterName: _printerNameController.text.trim(),
+      printYourNumber: _printYourNumber,
+      discountPercent: int.tryParse(_discountController.text.trim()) ?? 0,
+      updateDiscount: _updateDiscount,
     );
 
     final isNew = mode == DepartmentFormMode.add;
@@ -203,12 +178,12 @@ class _DepartmentScreenState extends ConsumerState<DepartmentScreen> {
         .open(DepartmentLookupMode.departments);
     setState(() {
       _nameError = null;
-      _populateFromRecord(saved, counters);
+      _populateFromRecord(saved);
     });
     _showMessage(isNew ? 'Department added.' : 'Department updated.');
   }
 
-  Future<void> _onDelete(List<CounterLookupOption> counters) async {
+  Future<void> _onDelete() async {
     if (ref.read(departmentModeProvider) != DepartmentFormMode.view) return;
     final selected = ref.read(selectedDepartmentProvider);
     if (selected == null) return;
@@ -226,17 +201,17 @@ class _DepartmentScreenState extends ConsumerState<DepartmentScreen> {
     final remaining = ref.read(departmentListProvider).value ?? const [];
     final nextSelected = remaining.isEmpty ? null : remaining.first;
     ref.read(selectedDepartmentIdProvider.notifier).select(nextSelected?.id);
-    setState(() => _populateFromRecord(nextSelected, counters));
+    setState(() => _populateFromRecord(nextSelected));
     _showMessage('Department deleted.');
   }
 
-  void _onCancel(List<CounterLookupOption> counters) {
+  void _onCancel() {
     if (ref.read(departmentModeProvider) == DepartmentFormMode.view) return;
     ref.read(departmentModeProvider.notifier).setMode(DepartmentFormMode.view);
     final selected = ref.read(selectedDepartmentProvider);
     setState(() {
       _nameError = null;
-      _populateFromRecord(selected, counters);
+      _populateFromRecord(selected);
     });
   }
 
@@ -252,15 +227,12 @@ class _DepartmentScreenState extends ConsumerState<DepartmentScreen> {
     }
   }
 
-  void _onSelectRecord(
-    Department record,
-    List<CounterLookupOption> counters,
-  ) {
+  void _onSelectRecord(Department record) {
     if (ref.read(departmentModeProvider) != DepartmentFormMode.view) return;
     ref.read(selectedDepartmentIdProvider.notifier).select(record.id);
     setState(() {
       _nameError = null;
-      _populateFromRecord(record, counters);
+      _populateFromRecord(record);
     });
   }
 
@@ -272,40 +244,9 @@ class _DepartmentScreenState extends ConsumerState<DepartmentScreen> {
   }
 
   Widget _buildLookupPanel({
-    required DepartmentLookupMode? lookupMode,
     required List<Department> records,
-    required List<CounterLookupOption> counters,
     required Department? selected,
-    required bool isEditing,
   }) {
-    if (lookupMode == DepartmentLookupMode.counters) {
-      return LookupPanel(
-        title: 'COUNTER LOOK-UP',
-        columns: _counterLookupColumns,
-        rows: [
-          for (final counter in counters)
-            AppDataRow(id: counter.id, cells: [counter.name, counter.id]),
-        ],
-        selectedId: _counterIdController.text.trim(),
-        onSelect: (id) {
-          if (!isEditing) return;
-          setState(() {
-            _counterIdController.text = id;
-            _counterNameController.text = resolveCounterName(counters, id);
-          });
-        },
-        onConfirm: (_) {
-          if (isEditing) {
-            ref
-                .read(departmentLookupModeProvider.notifier)
-                .open(DepartmentLookupMode.departments);
-          }
-          _closeLookupIfNarrow();
-        },
-        onClose: () => ref.read(departmentLookupModeProvider.notifier).close(),
-      );
-    }
-
     return LookupPanel(
       title: 'LOOK-UP',
       columns: _departmentLookupColumns,
@@ -319,7 +260,7 @@ class _DepartmentScreenState extends ConsumerState<DepartmentScreen> {
           (d) => d.id == id,
           orElse: () => records.first,
         );
-        _onSelectRecord(match, counters);
+        _onSelectRecord(match);
       },
       onConfirm: (_) => _closeLookupIfNarrow(),
       onClose: () => ref.read(departmentLookupModeProvider.notifier).close(),
@@ -329,8 +270,6 @@ class _DepartmentScreenState extends ConsumerState<DepartmentScreen> {
   @override
   Widget build(BuildContext context) {
     final recordsAsync = ref.watch(departmentListProvider);
-    final counters =
-        ref.watch(departmentCounterOptionsProvider).value ?? const [];
     final mode = ref.watch(departmentModeProvider);
     final lookupMode = ref.watch(departmentLookupModeProvider);
     final selected = ref.watch(selectedDepartmentProvider);
@@ -349,19 +288,8 @@ class _DepartmentScreenState extends ConsumerState<DepartmentScreen> {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (!mounted) return;
             if (ref.read(departmentModeProvider) == DepartmentFormMode.view) {
-              setState(() => _populateFromRecord(selected, counters));
+              setState(() => _populateFromRecord(selected));
             }
-          });
-        } else if (isViewMode &&
-            selected != null &&
-            _counterNameController.text.isEmpty &&
-            counters.isNotEmpty) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (!mounted) return;
-            setState(() {
-              _counterNameController.text =
-                  resolveCounterName(counters, selected.counterId);
-            });
           });
         }
 
@@ -375,14 +303,13 @@ class _DepartmentScreenState extends ConsumerState<DepartmentScreen> {
                 subtitle: 'Press Add [F5] to create the first department.',
                 icon: Icons.business_outlined,
               )
-            : DepartmentForm(
+            : DepartmentFieldsForm(
                 idController: _idController,
                 nameController: _nameController,
-                locationController: _locationController,
-                counterIdController: _counterIdController,
-                counterNameController: _counterNameController,
-                displayOnScreen: _displayOnScreen,
-                colorValue: _colorValue,
+                printerNameController: _printerNameController,
+                discountController: _discountController,
+                printYourNumber: _printYourNumber,
+                updateDiscount: _updateDiscount,
                 readOnly: isViewMode,
                 idReadOnly: mode != DepartmentFormMode.add,
                 nameError: _nameError,
@@ -390,19 +317,13 @@ class _DepartmentScreenState extends ConsumerState<DepartmentScreen> {
                 onLookupDepartment: () => ref
                     .read(departmentLookupModeProvider.notifier)
                     .toggleDepartments(),
-                onLookupCounter: () => ref
-                    .read(departmentLookupModeProvider.notifier)
-                    .open(DepartmentLookupMode.counters),
                 onNameChanged: (_) {
                   if (_nameError != null) setState(() => _nameError = null);
                 },
-                onDisplayOnScreenChanged: (value) =>
-                    setState(() => _displayOnScreen = value),
-                onColorChanged: (value) => setState(() => _colorValue = value),
-                onCounterIdChanged: (value) {
-                  _counterNameController.text =
-                      resolveCounterName(counters, value);
-                },
+                onPrintYourNumberChanged: (value) =>
+                    setState(() => _printYourNumber = value),
+                onUpdateDiscountChanged: (value) =>
+                    setState(() => _updateDiscount = value),
               );
 
         return CallbackShortcuts(
@@ -410,11 +331,11 @@ class _DepartmentScreenState extends ConsumerState<DepartmentScreen> {
             MasterShortcuts.lookup: () => ref
                 .read(departmentLookupModeProvider.notifier)
                 .toggleDepartments(),
-            MasterShortcuts.add: () => _onAdd(records, counters),
-            MasterShortcuts.edit: () => _onEdit(records, counters),
-            MasterShortcuts.save: () => _onSave(counters),
-            MasterShortcuts.delete: () => _onDelete(counters),
-            MasterShortcuts.cancel: () => _onCancel(counters),
+            MasterShortcuts.add: () => _onAdd(records),
+            MasterShortcuts.edit: () => _onEdit(records),
+            MasterShortcuts.save: _onSave,
+            MasterShortcuts.delete: _onDelete,
+            MasterShortcuts.cancel: _onCancel,
             MasterShortcuts.exit: _onExit,
           },
           child: Focus(
@@ -430,54 +351,50 @@ class _DepartmentScreenState extends ConsumerState<DepartmentScreen> {
                   label: 'Add',
                   shortcut: 'F5',
                   variant: MasterActionVariant.add,
-                  onPressed: isViewMode ? () => _onAdd(records, counters) : null,
+                  onPressed: isViewMode ? () => _onAdd(records) : null,
                 ),
                 MasterActionButton(
                   icon: Icons.edit_rounded,
                   label: 'Edit',
                   shortcut: 'F6',
                   variant: MasterActionVariant.edit,
-                  onPressed: isViewMode && records.isNotEmpty
-                      ? () => _onEdit(records, counters)
-                      : null,
+                  onPressed:
+                      isViewMode && records.isNotEmpty ? () => _onEdit(records) : null,
                 ),
                 MasterActionButton(
                   icon: Icons.save_rounded,
                   label: 'Save',
                   shortcut: 'F12',
                   variant: MasterActionVariant.save,
-                  onPressed: isEditing ? () => _onSave(counters) : null,
+                  onPressed: isEditing ? _onSave : null,
                 ),
                 MasterActionButton(
                   icon: Icons.remove_circle_rounded,
                   label: 'Delete',
                   shortcut: 'F7',
                   variant: MasterActionVariant.delete,
-                  onPressed: isViewMode && selected != null
-                      ? () => _onDelete(counters)
-                      : null,
+                  onPressed: isViewMode && selected != null ? _onDelete : null,
                 ),
                 MasterActionButton(
                   icon: Icons.close_rounded,
                   label: 'Cancel',
                   shortcut: 'F8',
                   variant: MasterActionVariant.cancel,
-                  onPressed: isEditing ? () => _onCancel(counters) : null,
+                  onPressed: isEditing ? _onCancel : null,
                 ),
               ],
               navigator: RecordNavigator(
                 enabled: isViewMode && records.isNotEmpty,
-                onFirst: currentIndex > 0
-                    ? () => _onSelectRecord(records.first, counters)
-                    : null,
+                onFirst:
+                    currentIndex > 0 ? () => _onSelectRecord(records.first) : null,
                 onPrev: currentIndex > 0
-                    ? () => _onSelectRecord(records[currentIndex - 1], counters)
+                    ? () => _onSelectRecord(records[currentIndex - 1])
                     : null,
                 onNext: currentIndex >= 0 && currentIndex < records.length - 1
-                    ? () => _onSelectRecord(records[currentIndex + 1], counters)
+                    ? () => _onSelectRecord(records[currentIndex + 1])
                     : null,
                 onLast: currentIndex >= 0 && currentIndex < records.length - 1
-                    ? () => _onSelectRecord(records.last, counters)
+                    ? () => _onSelectRecord(records.last)
                     : null,
               ),
               exitButton: MasterActionButton(
@@ -492,11 +409,8 @@ class _DepartmentScreenState extends ConsumerState<DepartmentScreen> {
               onDismissLookup: () =>
                   ref.read(departmentLookupModeProvider.notifier).close(),
               lookupPanel: _buildLookupPanel(
-                lookupMode: lookupMode,
                 records: records,
-                counters: counters,
                 selected: selected,
-                isEditing: isEditing,
               ),
             ),
           ),

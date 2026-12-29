@@ -5,7 +5,9 @@ import '../../features/barcode/barcode_screen.dart';
 import '../../features/barcode_generate/barcode_generate_screen.dart';
 import '../../features/branches/branch_screen.dart';
 import '../../features/combos/combo_screen.dart';
+import '../../features/customer_rates/customer_rate_screen.dart';
 import '../../features/dashboard/presentation/pages/dashboard_page.dart';
+import '../../features/discounts/discount_screen.dart';
 import '../../features/fa_groups/fa_group_screen.dart';
 import '../../features/floors/floor_screen.dart';
 import '../../features/groups/department_screen.dart';
@@ -43,6 +45,8 @@ abstract final class AppRoutes {
   static const String barcodeGeneration = '/master/barcode-generation';
   static const String comboItem = '/master/combo-items';
   static const String randomItemMaster = '/master/random-items';
+  static const String customerRateMaster = '/master/customer-rates';
+  static const String discountMaster = '/master/discounts';
 }
 
 final GoRouter appRouter = GoRouter(
@@ -133,6 +137,14 @@ final GoRouter appRouter = GoRouter(
         GoRoute(
           path: AppRoutes.randomItemMaster,
           builder: (context, state) => const RandomItemScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.customerRateMaster,
+          builder: (context, state) => const CustomerRateScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.discountMaster,
+          builder: (context, state) => const DiscountScreen(),
         ),
       ],
     ),

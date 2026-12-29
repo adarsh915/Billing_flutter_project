@@ -103,7 +103,7 @@ class DepartmentForm extends StatelessWidget {
         const SizedBox(height: AppSizes.spaceLg),
         AppColorField(
           icon: Icons.color_lens_rounded,
-          label: 'Color on TScreen',
+          label: 'Color on T.Screen',
           labelWidth: _labelWidth,
           colorValue: colorValue,
           readOnly: readOnly,

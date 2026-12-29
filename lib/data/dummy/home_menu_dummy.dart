@@ -546,11 +546,6 @@ abstract final class HomeMenuDummy {
               icon: MenuSubIcon.payments,
               route: '/master/payment-methods',
             ),
-            MenuSubItem(
-              id: 'master_sundry',
-              label: 'Sundry Master',
-              icon: MenuSubIcon.receipt,
-            ),
           ],
         ),
         MenuSection(
@@ -561,6 +556,7 @@ abstract final class HomeMenuDummy {
               id: 'master_customer_rate',
               label: 'Customer Rate Master',
               icon: MenuSubIcon.priceChange,
+              route: '/master/customer-rates',
             ),
             MenuSubItem(
               id: 'master_barcode_printing',
@@ -578,6 +574,7 @@ abstract final class HomeMenuDummy {
               id: 'master_discounts',
               label: 'Discounts',
               icon: MenuSubIcon.discount,
+              route: '/master/discounts',
             ),
             MenuSubItem(
               id: 'master_random_item',
