@@ -1,0 +1,108 @@
+import '../models/import_sale.dart';
+
+/// Sample Excel/CSV sale import files and realistic Indian channel order rows.
+abstract final class ImportSaleDummy {
+  static const List<String> sampleFiles = [
+    r'C:\SmartServ\Imports\Zomato_Swiggy_Sales_26Dec2026.xlsx',
+    r'C:\SmartServ\Imports\ONDC_Channel_Orders_Dec2026.xls',
+    r'D:\POS_Exports\Direct_Web_Sales.csv',
+  ];
+
+  static final List<ImportSaleRow> zomatoSwiggyRows = [
+    ImportSaleRow(
+      id: 'SR-1',
+      dateUtc: DateTime.utc(2026, 12, 26),
+      saleOrderNumber: 'ZOM-88412',
+      invoiceNumber: 'INV-2091',
+      channelPricePaise: 52000,
+      channelLedger: 'Zomato Online',
+      productName: 'Kaju Katli (500g)',
+      productSkuCode: 'SKU-100',
+      qty: 2,
+      cgstPaise: 2600,
+      sgstPaise: 2600,
+    ),
+    ImportSaleRow(
+      id: 'SR-2',
+      dateUtc: DateTime.utc(2026, 12, 26),
+      saleOrderNumber: 'ZOM-88415',
+      invoiceNumber: 'INV-2092',
+      channelPricePaise: 24000,
+      channelLedger: 'Zomato Online',
+      productName: 'Paneer Tikka',
+      productSkuCode: 'SKU-102',
+      qty: 1,
+      cgstPaise: 600,
+      sgstPaise: 600,
+    ),
+    ImportSaleRow(
+      id: 'SR-3',
+      dateUtc: DateTime.utc(2026, 12, 26),
+      saleOrderNumber: 'SWG-39104',
+      invoiceNumber: 'INV-2093',
+      channelPricePaise: 16000,
+      channelLedger: 'Swiggy Online',
+      productName: 'Masala Dosa',
+      productSkuCode: 'SKU-103',
+      qty: 3,
+      cgstPaise: 1200,
+      sgstPaise: 1200,
+    ),
+    ImportSaleRow(
+      id: 'SR-4',
+      dateUtc: DateTime.utc(2026, 12, 26),
+      saleOrderNumber: 'SWG-39118',
+      invoiceNumber: 'INV-2094',
+      channelPricePaise: 11000,
+      channelLedger: 'Swiggy Online',
+      productName: 'Cold Coffee',
+      productSkuCode: 'SKU-104',
+      qty: 2,
+      cgstPaise: 1980,
+      sgstPaise: 1980,
+    ),
+    ImportSaleRow(
+      id: 'SR-5',
+      dateUtc: DateTime.utc(2026, 12, 25),
+      saleOrderNumber: 'ZOM-88390',
+      invoiceNumber: 'INV-2088',
+      channelPricePaise: 52000,
+      channelLedger: 'Zomato Online',
+      productName: 'Motichoor Laddu (1 Kg)',
+      productSkuCode: 'SKU-101',
+      qty: 1,
+      cgstPaise: 1300,
+      sgstPaise: 1300,
+      status: ImportSaleRowStatus.duplicate,
+    ),
+  ];
+
+  static final List<ImportSaleRow> alternateChannelRows = [
+    ImportSaleRow(
+      id: 'ALT-1',
+      dateUtc: DateTime.utc(2026, 12, 26),
+      saleOrderNumber: 'ONDC-5021',
+      invoiceNumber: 'INV-3101',
+      channelPricePaise: 36000,
+      channelLedger: 'ONDC Marketplace',
+      productName: 'Assorted Mithai Box',
+      productSkuCode: 'SKU-210',
+      qty: 2,
+      cgstPaise: 1800,
+      sgstPaise: 1800,
+    ),
+    ImportSaleRow(
+      id: 'ALT-2',
+      dateUtc: DateTime.utc(2026, 12, 26),
+      saleOrderNumber: 'WEB-1140',
+      invoiceNumber: 'INV-3102',
+      channelPricePaise: 14000,
+      channelLedger: 'Website Direct',
+      productName: 'Gulab Jamun (4 Pcs)',
+      productSkuCode: 'SKU-105',
+      qty: 1,
+      cgstPaise: 350,
+      sgstPaise: 350,
+    ),
+  ];
+}

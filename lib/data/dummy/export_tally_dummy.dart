@@ -1,0 +1,133 @@
+import '../models/export_tally.dart';
+
+/// Realistic Indian POS customer ledgers and vouchers across Tally export categories.
+abstract final class ExportTallyDummy {
+  static final DateTime defaultFromDateUtc = DateTime.utc(2026, 12, 24);
+  static final DateTime defaultToDateUtc = DateTime.utc(2026, 12, 26);
+
+  static const List<TallyCustomerAccount> customers = [
+    TallyCustomerAccount(
+      id: 'CUST_ALL',
+      code: '',
+      name: 'All Customers',
+      gstin: '-',
+    ),
+    TallyCustomerAccount(
+      id: 'CUST_WALKIN',
+      code: 'C001',
+      name: 'Walk-in Cash Customer',
+      gstin: 'URD',
+    ),
+    TallyCustomerAccount(
+      id: 'CUST_AGRA',
+      code: 'C002',
+      name: 'Agra Sweets Distributors',
+      gstin: '09AAACA1234B1Z5',
+    ),
+    TallyCustomerAccount(
+      id: 'CUST_SHARMA',
+      code: 'C003',
+      name: 'Sharma Caterers & Events',
+      gstin: '09AABCS9876K1Z2',
+    ),
+  ];
+
+  static final List<TallyVoucherLine> vouchers = [
+    TallyVoucherLine(
+      id: 'TV-1',
+      dateUtc: DateTime.utc(2026, 12, 26),
+      voucherNo: 'HO-1091',
+      category: TallyVoucherCategory.sales,
+      paymode: TallyPaymodeFilter.upi,
+      customerCode: 'C001',
+      partyLedger: 'Walk-in Cash Customer (UPI)',
+      taxablePaise: 121905,
+      taxPaise: 6095,
+      netPaise: 128000,
+    ),
+    TallyVoucherLine(
+      id: 'TV-2',
+      dateUtc: DateTime.utc(2026, 12, 26),
+      voucherNo: 'HO-1090',
+      category: TallyVoucherCategory.sales,
+      paymode: TallyPaymodeFilter.cash,
+      customerCode: 'C001',
+      partyLedger: 'Walk-in Cash Customer',
+      taxablePaise: 43810,
+      taxPaise: 2190,
+      netPaise: 46000,
+    ),
+    TallyVoucherLine(
+      id: 'TV-3',
+      dateUtc: DateTime.utc(2026, 12, 25),
+      voucherNo: 'HO-1088',
+      category: TallyVoucherCategory.sales,
+      paymode: TallyPaymodeFilter.credit,
+      customerCode: 'C003',
+      partyLedger: 'Sharma Caterers & Events',
+      taxablePaise: 209524,
+      taxPaise: 10476,
+      netPaise: 220000,
+    ),
+    TallyVoucherLine(
+      id: 'TV-4',
+      dateUtc: DateTime.utc(2026, 12, 25),
+      voucherNo: 'SR-019',
+      category: TallyVoucherCategory.salesReturn,
+      paymode: TallyPaymodeFilter.upi,
+      customerCode: 'C001',
+      partyLedger: 'Walk-in Cash Customer',
+      taxablePaise: 22857,
+      taxPaise: 1143,
+      netPaise: 24000,
+    ),
+    TallyVoucherLine(
+      id: 'TV-5',
+      dateUtc: DateTime.utc(2026, 12, 25),
+      voucherNo: 'PUR-304',
+      category: TallyVoucherCategory.purchase,
+      paymode: TallyPaymodeFilter.credit,
+      customerCode: 'C002',
+      partyLedger: 'Agra Sweets Distributors',
+      taxablePaise: 850000,
+      taxPaise: 42500,
+      netPaise: 892500,
+    ),
+    TallyVoucherLine(
+      id: 'TV-6',
+      dateUtc: DateTime.utc(2026, 12, 24),
+      voucherNo: 'PR-012',
+      category: TallyVoucherCategory.purchaseReturn,
+      paymode: TallyPaymodeFilter.credit,
+      customerCode: 'C002',
+      partyLedger: 'Agra Sweets Distributors',
+      taxablePaise: 75000,
+      taxPaise: 3750,
+      netPaise: 78750,
+    ),
+    TallyVoucherLine(
+      id: 'TV-7',
+      dateUtc: DateTime.utc(2026, 12, 26),
+      voucherNo: 'VCH-055',
+      category: TallyVoucherCategory.voucher,
+      paymode: TallyPaymodeFilter.cash,
+      customerCode: 'C001',
+      partyLedger: 'Petty Cash - Packaging',
+      taxablePaise: 65000,
+      taxPaise: 0,
+      netPaise: 65000,
+    ),
+    TallyVoucherLine(
+      id: 'TV-8',
+      dateUtc: DateTime.utc(2026, 12, 25),
+      voucherNo: 'SAP-088',
+      category: TallyVoucherCategory.saleAsPurchase,
+      paymode: TallyPaymodeFilter.card,
+      customerCode: 'C003',
+      partyLedger: 'Sharma Caterers & Events',
+      taxablePaise: 310000,
+      taxPaise: 15500,
+      netPaise: 325500,
+    ),
+  ];
+}
