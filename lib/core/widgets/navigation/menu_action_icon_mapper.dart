@@ -88,6 +88,8 @@ IconData mapMenuSubIcon(MenuSubIcon icon) {
     MenuSubIcon.percent => Icons.percent_outlined,
     MenuSubIcon.sync => Icons.sync_outlined,
     MenuSubIcon.sms => Icons.sms_outlined,
+    MenuSubIcon.chat => Icons.chat_outlined,
+    MenuSubIcon.email => Icons.email_outlined,
     MenuSubIcon.download => Icons.file_download_outlined,
     MenuSubIcon.terminal => Icons.terminal_outlined,
     MenuSubIcon.helpOutline => Icons.help_outline,

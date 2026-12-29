@@ -744,6 +744,16 @@ abstract final class HomeMenuDummy {
               icon: MenuSubIcon.sms,
             ),
             MenuSubItem(
+              id: 'util_whatsapp_integration',
+              label: 'WhatsApp Integration',
+              icon: MenuSubIcon.chat,
+            ),
+            MenuSubItem(
+              id: 'util_email_integration',
+              label: 'Email Integration',
+              icon: MenuSubIcon.email,
+            ),
+            MenuSubItem(
               id: 'util_import_sale',
               label: 'Import Sale',
               icon: MenuSubIcon.uploadFile,

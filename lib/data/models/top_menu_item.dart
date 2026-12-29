@@ -68,6 +68,8 @@ enum MenuSubIcon {
   percent,
   sync,
   sms,
+  chat,
+  email,
   download,
   terminal,
   // Help

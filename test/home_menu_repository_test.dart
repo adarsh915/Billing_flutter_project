@@ -22,7 +22,18 @@ void main() {
       );
       expect(
         items.map((item) => item.totalItemCount).toList(),
-        const [25, 8, 8, 19, 4, 22, 4],
+        const [25, 8, 8, 19, 4, 24, 4],
+      );
+
+      final utilLabels = items
+          .firstWhere((item) => item.id == 'utilities')
+          .sections
+          .expand((s) => s.items)
+          .map((sub) => sub.label)
+          .toList();
+      expect(
+        utilLabels,
+        containsAll(const ['WhatsApp Integration', 'Email Integration']),
       );
 
       final posItems =

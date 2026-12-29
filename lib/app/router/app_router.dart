@@ -147,6 +147,7 @@ final GoRouter appRouter = GoRouter(
           path: AppRoutes.discountMaster,
           builder: (context, state) => const DiscountScreen(),
         ),
+        ...utilityRoutes,
       ],
     ),
   ],
