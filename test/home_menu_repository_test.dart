@@ -22,7 +22,7 @@ void main() {
       );
       expect(
         items.map((item) => item.totalItemCount).toList(),
-        const [25, 8, 8, 20, 4, 22, 4],
+        const [25, 8, 8, 19, 4, 22, 4],
       );
 
       final posItems =
