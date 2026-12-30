@@ -111,23 +111,23 @@ class SwipeCardForm extends StatelessWidget {
               onChanged: onCardNameChanged,
             ),
             const SizedBox(height: AppSizes.spaceMd),
-            Wrap(
-              spacing: AppSizes.spaceLg,
-              runSpacing: AppSizes.spaceMd,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                AppDropdownField<String>(
-                  icon: Icons.style_outlined,
-                  label: 'Card Type',
-                  labelWidth: _labelWidth,
-                  fieldWidth: 160,
-                  value: safeType,
-                  items: cardTypeOptions,
-                  labelBuilder: (item) => item,
-                  readOnly: readOnly,
-                  onChanged: onCardTypeChanged,
-                ),
-                _InlineCompactInput(
+            Builder(
+              builder: (context) {
+                final cardTypeDropdown = SizedBox(
+                  width: _labelWidth + AppSizes.spaceMd + 160,
+                  child: AppDropdownField<String>(
+                    icon: Icons.style_outlined,
+                    label: 'Card Type',
+                    labelWidth: _labelWidth,
+                    fieldWidth: 160,
+                    value: safeType,
+                    items: cardTypeOptions,
+                    labelBuilder: (item) => item,
+                    readOnly: readOnly,
+                    onChanged: onCardTypeChanged,
+                  ),
+                );
+                final pointsAdjInput = _InlineCompactInput(
                   label: 'Points Adj.',
                   controller: pointsAdjController,
                   readOnly: readOnly,
@@ -136,8 +136,8 @@ class SwipeCardForm extends StatelessWidget {
                     FilteringTextInputFormatter.allow(RegExp(r'[\d-]')),
                   ],
                   onChanged: onPointsAdjChanged,
-                ),
-                Row(
+                );
+                final pointsDisplay = Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
@@ -167,8 +167,32 @@ class SwipeCardForm extends StatelessWidget {
                       ),
                     ),
                   ],
-                ),
-              ],
+                );
+
+                if (constraints.maxWidth >= 580) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      cardTypeDropdown,
+                      const SizedBox(width: AppSizes.spaceLg),
+                      pointsAdjInput,
+                      const SizedBox(width: AppSizes.spaceLg),
+                      pointsDisplay,
+                    ],
+                  );
+                }
+
+                return Wrap(
+                  spacing: AppSizes.spaceLg,
+                  runSpacing: AppSizes.spaceMd,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    cardTypeDropdown,
+                    pointsAdjInput,
+                    pointsDisplay,
+                  ],
+                );
+              },
             ),
             const SizedBox(height: AppSizes.spaceMd),
             _NewCustomerSection(

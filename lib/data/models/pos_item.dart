@@ -17,14 +17,17 @@ class PosItem extends Equatable {
     required this.happyHourRatePaise,
     required this.purchaseRatePaise,
     required this.openingStock,
-    required this.morningTime,
+    this.morningTimeFrom = '',
+    this.morningTimeTo = '',
+    this.eveningTimeFrom = '',
+    this.eveningTimeTo = '',
     required this.closingStock,
     required this.leastQuantity,
     required this.reorderLevel,
     required this.nextReorderLevel,
     required this.gstPercent,
     required this.taxType,
-    required this.cessPercent,
+    required this.onlineRatePaise,
     required this.displayOnScreen,
     required this.colorValue,
     required this.isInventoryItem,
@@ -60,14 +63,17 @@ class PosItem extends Equatable {
   final int happyHourRatePaise;
   final int purchaseRatePaise;
   final String openingStock;
-  final String morningTime;
+  final String morningTimeFrom;
+  final String morningTimeTo;
+  final String eveningTimeFrom;
+  final String eveningTimeTo;
   final String closingStock;
   final String leastQuantity;
   final String reorderLevel;
   final String nextReorderLevel;
   final int gstPercent;
   final String taxType;
-  final int cessPercent;
+  final int onlineRatePaise;
   final bool displayOnScreen;
   final int colorValue;
   final bool isInventoryItem;
@@ -103,14 +109,17 @@ class PosItem extends Equatable {
     int? happyHourRatePaise,
     int? purchaseRatePaise,
     String? openingStock,
-    String? morningTime,
+    String? morningTimeFrom,
+    String? morningTimeTo,
+    String? eveningTimeFrom,
+    String? eveningTimeTo,
     String? closingStock,
     String? leastQuantity,
     String? reorderLevel,
     String? nextReorderLevel,
     int? gstPercent,
     String? taxType,
-    int? cessPercent,
+    int? onlineRatePaise,
     bool? displayOnScreen,
     int? colorValue,
     bool? isInventoryItem,
@@ -146,14 +155,17 @@ class PosItem extends Equatable {
       happyHourRatePaise: happyHourRatePaise ?? this.happyHourRatePaise,
       purchaseRatePaise: purchaseRatePaise ?? this.purchaseRatePaise,
       openingStock: openingStock ?? this.openingStock,
-      morningTime: morningTime ?? this.morningTime,
+      morningTimeFrom: morningTimeFrom ?? this.morningTimeFrom,
+      morningTimeTo: morningTimeTo ?? this.morningTimeTo,
+      eveningTimeFrom: eveningTimeFrom ?? this.eveningTimeFrom,
+      eveningTimeTo: eveningTimeTo ?? this.eveningTimeTo,
       closingStock: closingStock ?? this.closingStock,
       leastQuantity: leastQuantity ?? this.leastQuantity,
       reorderLevel: reorderLevel ?? this.reorderLevel,
       nextReorderLevel: nextReorderLevel ?? this.nextReorderLevel,
       gstPercent: gstPercent ?? this.gstPercent,
       taxType: taxType ?? this.taxType,
-      cessPercent: cessPercent ?? this.cessPercent,
+      onlineRatePaise: onlineRatePaise ?? this.onlineRatePaise,
       displayOnScreen: displayOnScreen ?? this.displayOnScreen,
       colorValue: colorValue ?? this.colorValue,
       isInventoryItem: isInventoryItem ?? this.isInventoryItem,
@@ -192,14 +204,17 @@ class PosItem extends Equatable {
         happyHourRatePaise,
         purchaseRatePaise,
         openingStock,
-        morningTime,
+        morningTimeFrom,
+        morningTimeTo,
+        eveningTimeFrom,
+        eveningTimeTo,
         closingStock,
         leastQuantity,
         reorderLevel,
         nextReorderLevel,
         gstPercent,
         taxType,
-        cessPercent,
+        onlineRatePaise,
         displayOnScreen,
         colorValue,
         isInventoryItem,

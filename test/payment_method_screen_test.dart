@@ -43,7 +43,7 @@ void main() {
     await tester.pumpWidget(_buildPaymentTestApp(size: size));
     await tester.pumpAndSettle();
 
-    expect(find.text('Payment Method Master'), findsOneWidget);
+    expect(find.text('Payment Mode Master'), findsOneWidget);
     expect(find.text('Manage Payment Methods'), findsOneWidget);
     expect(find.text('Payment Code :'), findsOneWidget);
     expect(find.text('Payment Mode :'), findsOneWidget);
@@ -112,7 +112,7 @@ void main() {
 
     await tester.pumpWidget(_buildPaymentTestApp(size: size));
     await tester.pumpAndSettle();
-    expect(find.text('Payment Method Master'), findsOneWidget);
+    expect(find.text('Payment Mode Master'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
