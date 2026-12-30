@@ -9,11 +9,13 @@ import 'package:smartserv_pos/data/models/import_database.dart';
 import 'package:smartserv_pos/data/repositories/import_database_repository.dart';
 import 'package:smartserv_pos/features/utilities/import_database/presentation/providers/import_database_provider.dart';
 import 'package:smartserv_pos/features/utilities/import_database/presentation/screens/import_database_screen.dart';
+import 'package:smartserv_pos/features/utilities/import_database/presentation/widgets/import_database_widgets.dart';
 
 class _FakeFilePicker implements DatabaseFilePicker {
-  _FakeFilePicker(this.pickedPath);
+  _FakeFilePicker(this.pickedByExtension);
 
-  final String? pickedPath;
+  final Map<String, String> pickedByExtension;
+  final List<List<String>> requestedExtensions = [];
 
   @override
   bool get isNativeSupported => true;
@@ -23,8 +25,14 @@ class _FakeFilePicker implements DatabaseFilePicker {
     required String dialogTitle,
     required String filterLabel,
     required List<String> extensions,
-  }) async =>
-      pickedPath;
+  }) async {
+    requestedExtensions.add(extensions);
+    for (final ext in extensions) {
+      final path = pickedByExtension[ext];
+      if (path != null) return path;
+    }
+    return null;
+  }
 }
 
 Widget _buildImportDbTestApp({
@@ -119,7 +127,7 @@ void main() {
   });
 
   testWidgets(
-      'ImportDatabaseScreen picks .mdb file, toggles SQL, confirms import & handles errors',
+      'ImportDatabaseScreen picks Access & SQL files, disables right-panel hover/selection, confirms import & handles errors',
       (tester) async {
     const size = Size(1920, 1080);
     tester.view.physicalSize = size;
@@ -129,23 +137,62 @@ void main() {
       tester.view.resetDevicePixelRatio();
     });
 
+    final fakePicker = _FakeFilePicker({
+      'mdb': r'E:\biling-existing\SmartServ\pos22.mdb',
+      'sql': r'E:\biling-existing\SmartServ\SmartServ_HO.sql',
+    });
+
     await tester.pumpWidget(
       _buildImportDbTestApp(
         size: size,
         theme: AppTheme.dark,
-        filePicker: _FakeFilePicker(r'E:\biling-existing\SmartServ\pos22.mdb'),
+        filePicker: fakePicker,
       ),
     );
     await tester.pumpAndSettle();
 
-    // Clicking Select opens file picker and populates chosen .mdb file.
-    await tester.tap(find.text('Select'));
+    // Right-side panel rows are display-only: no InkWell hover/tap and no selectedRow tint.
+    final resultPanelFinder = find.byType(ImportResultPanel);
+    expect(
+      find.descendant(of: resultPanelFinder, matching: find.byType(InkWell)),
+      findsNothing,
+    );
+    await tester.tap(find.descendant(
+      of: resultPanelFinder,
+      matching: find.text('Sale'),
+    ));
     await tester.pumpAndSettle();
+    final saleRowContainer = tester.widget<Container>(
+      find.byKey(const ValueKey('sale')),
+    );
+    expect(
+      (saleRowContainer.decoration! as BoxDecoration).color,
+      Colors.transparent,
+    );
+
+    // Clicking Select on Access Database opens file picker and populates chosen .mdb file.
+    await tester.tap(find.descendant(
+      of: find.widgetWithText(ImportFieldRow, 'Access Database'),
+      matching: find.text('Select'),
+    ));
+    await tester.pumpAndSettle();
+    expect(fakePicker.requestedExtensions.last, const ['mdb', 'accdb']);
     expect(find.text(r'E:\biling-existing\SmartServ\pos22.mdb'), findsWidgets);
 
-    // Switch to Sql engine and test connection.
+    // Switch to Sql engine, pick SQL file via Database Name Select, and test connection.
     await tester.tap(find.text('Sql'));
     await tester.pumpAndSettle();
+    await tester.tap(find.descendant(
+      of: find.widgetWithText(ImportFieldRow, 'Database Name'),
+      matching: find.text('Select'),
+    ));
+    await tester.pumpAndSettle();
+    expect(fakePicker.requestedExtensions.last, const ['sql', 'mdf', 'bak']);
+    expect(
+      find.text(r'E:\biling-existing\SmartServ\SmartServ_HO.sql'),
+      findsWidgets,
+    );
+
     await tester.tap(find.text('Test Link'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Connected to'), findsOneWidget);

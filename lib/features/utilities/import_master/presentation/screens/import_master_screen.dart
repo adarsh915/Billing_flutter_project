@@ -231,8 +231,9 @@ class _ImportMasterScreenState extends ConsumerState<ImportMasterScreen> {
                         ),
                         decoration: BoxDecoration(
                           color: posColors.headerBackground,
-                          borderRadius:
-                              BorderRadius.circular(AppSizes.radiusSm),
+                          borderRadius: BorderRadius.circular(
+                            AppSizes.radiusSm,
+                          ),
                         ),
                         child: Row(
                           children: [
@@ -265,8 +266,9 @@ class _ImportMasterScreenState extends ConsumerState<ImportMasterScreen> {
                                 overflow: TextOverflow.ellipsis,
                                 style: textTheme.bodyMedium?.copyWith(
                                   fontSize: 12.5,
-                                  color: posColors.onHeader
-                                      .withValues(alpha: 0.9),
+                                  color: posColors.onHeader.withValues(
+                                    alpha: 0.9,
+                                  ),
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -293,8 +295,9 @@ class _ImportMasterScreenState extends ConsumerState<ImportMasterScreen> {
                           ),
                           decoration: BoxDecoration(
                             color: posColors.addBg,
-                            borderRadius:
-                                BorderRadius.circular(AppSizes.radiusSm),
+                            borderRadius: BorderRadius.circular(
+                              AppSizes.radiusSm,
+                            ),
                             border: Border.all(
                               color: posColors.addIcon.withValues(alpha: 0.45),
                             ),
@@ -325,59 +328,44 @@ class _ImportMasterScreenState extends ConsumerState<ImportMasterScreen> {
                             onRetry: _loadPreview,
                           ),
                           data: (loadedPreview) {
-                            if (loadedPreview == null) {
-                              return Container(
-                                alignment: Alignment.center,
-                                padding: const EdgeInsets.all(AppSizes.spaceLg),
-                                decoration: BoxDecoration(
-                                  color: posColors.pageBackground
-                                      .withValues(alpha: 0.4),
-                                  borderRadius:
-                                      BorderRadius.circular(AppSizes.radiusSm),
-                                  border: Border.all(color: posColors.cardBorder),
-                                ),
-                                child: Text(
-                                  'Click [?] to choose an Excel/CSV file (*.xls, *.xlsx, *.csv) for ${_mode.label}.',
-                                  textAlign: TextAlign.center,
-                                  style: textTheme.bodyMedium?.copyWith(
-                                    color: colorScheme.onSurfaceVariant,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              );
-                            }
-
+                            final headerColumns =
+                                loadedPreview?.columns ?? _mode.previewColumns;
                             final cols = useCompactCols
                                 ? [
-                                    for (final label
-                                        in loadedPreview.columns.take(4))
+                                    for (final label in headerColumns.take(4))
                                       AppDataColumn(label: label, flex: 1),
                                   ]
                                 : [
-                                    for (int i = 0;
-                                        i < loadedPreview.columns.length;
-                                        i++)
+                                    for (
+                                      int i = 0;
+                                      i < headerColumns.length;
+                                      i++
+                                    )
                                       AppDataColumn(
-                                        label: loadedPreview.columns[i],
+                                        label: headerColumns[i],
                                         flex: i == 1 ? 2 : 1,
                                       ),
                                   ];
 
-                            final tableRows = [
-                              for (final r in loadedPreview.rows)
-                                AppDataRow(
-                                  id: r.id,
-                                  cells: useCompactCols
-                                      ? r.cells.take(4).toList()
-                                      : r.cells,
-                                ),
-                            ];
+                            final tableRows = loadedPreview == null
+                                ? const <AppDataRow>[]
+                                : [
+                                    for (final r in loadedPreview.rows)
+                                      AppDataRow(
+                                        id: r.id,
+                                        cells: useCompactCols
+                                            ? r.cells.take(4).toList()
+                                            : r.cells,
+                                      ),
+                                  ];
 
-                            final activeId = _selectedRowId ??
+                            final activeId =
+                                _selectedRowId ??
                                 (tableRows.isNotEmpty
                                     ? tableRows.first.id
                                     : null);
-                            final extraInfo = activeId != null
+                            final extraInfo =
+                                (loadedPreview != null && activeId != null)
                                 ? loadedPreview.detailsByRowId[activeId]
                                 : null;
 
@@ -391,8 +379,9 @@ class _ImportMasterScreenState extends ConsumerState<ImportMasterScreen> {
                                     selectedId: activeId,
                                     onSelect: (id) =>
                                         setState(() => _selectedRowId = id),
-                                    emptyMessage:
-                                        'No rows found in selected Excel file.',
+                                    emptyMessage: loadedPreview == null
+                                        ? 'Click [?] to choose an Excel/CSV file (*.xls, *.xlsx, *.csv) for ${_mode.label}.'
+                                        : 'No rows found in selected Excel file.',
                                   ),
                                 ),
                                 if (extraInfo != null) ...[
@@ -455,13 +444,16 @@ class _ImportMasterScreenState extends ConsumerState<ImportMasterScreen> {
                                     setState(() => _deletePreviousMaster = v),
                               ),
                               FilledButton.icon(
-                                onPressed: preview == null ||
+                                onPressed:
+                                    preview == null ||
                                         preview.rows.isEmpty ||
                                         previewAsync.isLoading
                                     ? null
                                     : () => _onImportMaster(preview),
-                                icon:
-                                    const Icon(Icons.upload_rounded, size: 19),
+                                icon: const Icon(
+                                  Icons.upload_rounded,
+                                  size: 19,
+                                ),
                                 label: Text('${_mode.label} [F12]'),
                                 style: FilledButton.styleFrom(
                                   minimumSize: const Size(168, 42),

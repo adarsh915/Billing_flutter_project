@@ -137,10 +137,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Open F2 customer lookup and pick Agra Sweets Distributors.
+    // Open F2 customer lookup, search by name, and pick Agra Sweets Distributors.
     await tester.tap(find.text('F2'));
     await tester.pumpAndSettle();
     expect(find.text('LOOK-UP CUSTOMER'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, 'Agra');
+    await tester.pumpAndSettle();
+    expect(find.text('Walk-in Cash Customer'), findsNothing);
     await tester.tap(find.text('Agra Sweets Distributors'));
     await tester.pumpAndSettle();
 

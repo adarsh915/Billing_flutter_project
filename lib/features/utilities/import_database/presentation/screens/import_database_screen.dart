@@ -46,7 +46,6 @@ class _ImportDatabaseScreenState extends ConsumerState<ImportDatabaseScreen> {
   };
   String _statusText = 'Ready to import database';
   bool _statusIsError = false;
-  String? _selectedRowId;
 
   @override
   void dispose() {
@@ -72,19 +71,26 @@ class _ImportDatabaseScreenState extends ConsumerState<ImportDatabaseScreen> {
     );
   }
 
-  Future<void> _pickMdbFile() async {
+  Future<void> _pickDatabaseFile(DatabaseSourceEngine engine) async {
+    final isAccess = engine == DatabaseSourceEngine.access;
     final picker = ref.read(databaseFilePickerProvider);
     if (picker.isNativeSupported) {
       try {
         final picked = await picker.pickFile(
           dialogTitle: 'Open',
-          filterLabel: 'MDB Files',
-          extensions: const ['mdb', 'accdb'],
+          filterLabel: isAccess ? 'MDB Files' : 'SQL Files',
+          extensions:
+              isAccess ? const ['mdb', 'accdb'] : const ['sql', 'mdf', 'bak'],
         );
         if (picked != null && picked.isNotEmpty && mounted) {
           setState(() {
-            _mdbCtrl.text = picked;
-            _statusText = 'Selected Access file: $picked';
+            if (isAccess) {
+              _mdbCtrl.text = picked;
+              _statusText = 'Selected Access file: $picked';
+            } else {
+              _dbNameCtrl.text = picked;
+              _statusText = 'Selected SQL file: $picked';
+            }
             _statusIsError = false;
           });
         }
@@ -98,13 +104,19 @@ class _ImportDatabaseScreenState extends ConsumerState<ImportDatabaseScreen> {
       return;
     }
 
-    // Fallback dialog on Web where local filesystem browse paths are sandboxed.
-    final files = await ref.read(importMdbPresetsProvider.future);
+    // Fallback dialog on platforms where native file dialogs are unavailable.
+    final files = isAccess
+        ? await ref.read(importMdbPresetsProvider.future)
+        : ImportDatabaseDummy.sampleSqlFiles;
     if (!mounted) return;
     final picked = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Select Access Database (*.mdb)'),
+        title: Text(
+          isAccess
+              ? 'Select Access Database (*.mdb)'
+              : 'Select SQL Database (*.sql, *.mdf, *.bak)',
+        ),
         content: SizedBox(
           width: 420,
           child: ListView.separated(
@@ -131,8 +143,13 @@ class _ImportDatabaseScreenState extends ConsumerState<ImportDatabaseScreen> {
     );
     if (picked != null && mounted) {
       setState(() {
-        _mdbCtrl.text = picked;
-        _statusText = 'Selected Access file: $picked';
+        if (isAccess) {
+          _mdbCtrl.text = picked;
+          _statusText = 'Selected Access file: $picked';
+        } else {
+          _dbNameCtrl.text = picked;
+          _statusText = 'Selected SQL file: $picked';
+        }
         _statusIsError = false;
       });
     }
@@ -186,7 +203,6 @@ class _ImportDatabaseScreenState extends ConsumerState<ImportDatabaseScreen> {
           .runImport(config);
       if (!mounted) return;
       setState(() {
-        _selectedRowId = null;
         _statusText =
             'Completed: ${summary.totalImported} imported, ${summary.totalSkipped} skipped (${summary.durationMs} ms).';
         _statusIsError = false;
@@ -338,22 +354,10 @@ class _ImportDatabaseScreenState extends ConsumerState<ImportDatabaseScreen> {
           controller: _mdbCtrl,
           enabled: isAccess,
           hintText: '*.mdb',
-          trailing: SizedBox(
-            height: 32,
-            child: OutlinedButton(
-              onPressed: isAccess ? _pickMdbFile : null,
-              style: OutlinedButton.styleFrom(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: AppSizes.spaceMd),
-                side: BorderSide(color: posColors.fieldBorder),
-                foregroundColor: posColors.cardContent,
-                textStyle: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              child: const Text('Select'),
-            ),
+          trailing: _DatabaseSelectButton(
+            onPressed: isAccess
+                ? () => _pickDatabaseFile(DatabaseSourceEngine.access)
+                : null,
           ),
         ),
         ImportFieldRow(
@@ -367,6 +371,11 @@ class _ImportDatabaseScreenState extends ConsumerState<ImportDatabaseScreen> {
           controller: _dbNameCtrl,
           enabled: isSql,
           hintText: 'SmartServ_HO',
+          trailing: _DatabaseSelectButton(
+            onPressed: isSql
+                ? () => _pickDatabaseFile(DatabaseSourceEngine.sql)
+                : null,
+          ),
         ),
         ImportFieldRow(
           label: 'Login Id',
@@ -446,8 +455,6 @@ class _ImportDatabaseScreenState extends ConsumerState<ImportDatabaseScreen> {
       data: (summary) => ImportResultPanel(
         summary: summary,
         selectedScopes: _selectedScopes,
-        selectedRowId: _selectedRowId,
-        onSelectRow: (id) => setState(() => _selectedRowId = id),
       ),
     );
 
@@ -544,6 +551,33 @@ class _ImportDatabaseScreenState extends ConsumerState<ImportDatabaseScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _DatabaseSelectButton extends StatelessWidget {
+  const _DatabaseSelectButton({required this.onPressed});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final posColors = context.posColors;
+    return SizedBox(
+      height: 32,
+      child: OutlinedButton(
+        onPressed: onPressed,
+        style: OutlinedButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: AppSizes.spaceMd),
+          side: BorderSide(color: posColors.fieldBorder),
+          foregroundColor: posColors.cardContent,
+          textStyle: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        child: const Text('Select'),
       ),
     );
   }

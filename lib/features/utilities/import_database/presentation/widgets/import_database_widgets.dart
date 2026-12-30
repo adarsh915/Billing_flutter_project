@@ -311,14 +311,10 @@ class ImportResultPanel extends StatelessWidget {
     super.key,
     required this.summary,
     required this.selectedScopes,
-    required this.selectedRowId,
-    required this.onSelectRow,
   });
 
   final DatabaseImportSummary? summary;
   final Set<ImportScopeOption> selectedScopes;
-  final String? selectedRowId;
-  final ValueChanged<String> onSelectRow;
 
   @override
   Widget build(BuildContext context) {
@@ -411,9 +407,6 @@ class ImportResultPanel extends StatelessWidget {
             child: AppDataTable(
               columns: columns,
               rows: rows,
-              selectedId:
-                  selectedRowId ?? (rows.isNotEmpty ? rows.first.id : null),
-              onSelect: onSelectRow,
               emptyMessage: 'Select one or more modules on the left to import.',
             ),
           ),

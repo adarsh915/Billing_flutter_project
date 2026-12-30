@@ -166,4 +166,44 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+      'ItemMergingScreen keeps search focus while typing and picks first match on Enter',
+      (tester) async {
+    const size = Size(1920, 1080);
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await tester.pumpWidget(
+      _buildItemMergingTestApp(
+        scopeKey: const ValueKey('search-focus'),
+        size: size,
+        repository: DummyItemMergingRepository(
+          latency: const Duration(milliseconds: 120),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final searchField = find.byType(TextField);
+    await tester.tap(searchField);
+    await tester.pump();
+
+    // Type incrementally across debounce without losing search field focus.
+    await tester.enterText(searchField, 'K');
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(tester.testTextInput.hasAnyClients, isTrue);
+
+    await tester.enterText(searchField, 'Masala');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+
+    expect(find.text('103 — Masala Dosa'), findsOneWidget);
+    expect(tester.testTextInput.hasAnyClients, isTrue);
+    expect(tester.takeException(), isNull);
+  });
 }

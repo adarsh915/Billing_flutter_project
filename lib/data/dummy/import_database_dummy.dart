@@ -11,6 +11,12 @@ abstract final class ImportDatabaseDummy {
     r'D:\POS_Archive\SmartServ_Dec2026.mdb',
   ];
 
+  static const List<String> sampleSqlFiles = [
+    r'C:\SmartServ\Backup\SmartServ_HO_2026.sql',
+    r'C:\SmartServ\Data\SmartServ_HO.mdf',
+    r'D:\POS_Archive\SmartServ_HO.bak',
+  ];
+
   static const String defaultServer = r'.\SQLEXPRESS';
   static const String defaultDatabase = 'SmartServ_HO';
   static const String defaultLoginId = 'sa';

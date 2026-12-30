@@ -1,8 +1,11 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_sizes.dart';
 import '../../../../../core/utils/money.dart';
+import '../../../../../core/widgets/error_state.dart';
+import '../../../../../core/widgets/loading_state.dart';
 import '../../../../../core/widgets/master/app_data_table.dart';
 import '../../../../../data/models/item_merging.dart';
 
@@ -62,7 +65,9 @@ class MergeAccountSlotRow extends StatelessWidget {
                 color: posColors.fieldBackground,
                 borderRadius: BorderRadius.circular(AppSizes.masterFieldRadius),
                 border: Border.all(
-                  color: isActiveTarget ? posColors.accent : posColors.fieldBorder,
+                  color: isActiveTarget
+                      ? posColors.accent
+                      : posColors.fieldBorder,
                   width: isActiveTarget ? 1.6 : 1.0,
                 ),
               ),
@@ -185,7 +190,8 @@ class MergeImpactCard extends StatelessWidget {
       );
     }
 
-    final sameId = oldRecord != null &&
+    final sameId =
+        oldRecord != null &&
         newRecord != null &&
         oldRecord!.id == newRecord!.id;
 
@@ -253,14 +259,16 @@ class MergeHelpPanel extends StatefulWidget {
     required this.searchController,
     required this.searchFocus,
     required this.withStockOnly,
-    required this.candidates,
+    required this.candidatesAsync,
     required this.highlightedId,
     required this.onSearchChanged,
+    required this.onSubmitSearch,
     required this.onWithStockChanged,
     required this.onSwitchSlot,
     required this.onHighlight,
     required this.onPick,
     required this.onClearSearch,
+    required this.onRetry,
   });
 
   final MergeEntityMode mode;
@@ -268,14 +276,16 @@ class MergeHelpPanel extends StatefulWidget {
   final TextEditingController searchController;
   final FocusNode searchFocus;
   final bool withStockOnly;
-  final List<MergeCandidate> candidates;
+  final AsyncValue<List<MergeCandidate>> candidatesAsync;
   final String? highlightedId;
   final ValueChanged<String> onSearchChanged;
+  final VoidCallback onSubmitSearch;
   final ValueChanged<bool> onWithStockChanged;
   final ValueChanged<MergeTargetSlot> onSwitchSlot;
   final ValueChanged<String> onHighlight;
   final ValueChanged<MergeCandidate> onPick;
   final VoidCallback onClearSearch;
+  final VoidCallback onRetry;
 
   @override
   State<MergeHelpPanel> createState() => _MergeHelpPanelState();
@@ -324,9 +334,12 @@ class _MergeHelpPanelState extends State<MergeHelpPanel> {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    final byId = {for (final c in widget.candidates) c.id: c};
-    final activeId = widget.highlightedId ??
-        (widget.candidates.isNotEmpty ? widget.candidates.first.id : null);
+    final list = widget.candidatesAsync.value ?? const <MergeCandidate>[];
+    final byId = {for (final c in list) c.id: c};
+    final activeId =
+        (widget.highlightedId != null && byId.containsKey(widget.highlightedId))
+        ? widget.highlightedId
+        : (list.isNotEmpty ? list.first.id : null);
 
     return Container(
       decoration: BoxDecoration(
@@ -344,8 +357,11 @@ class _MergeHelpPanelState extends State<MergeHelpPanel> {
             color: posColors.headerBackground,
             child: Row(
               children: [
-                Icon(Icons.help_outline_rounded,
-                    size: 18, color: posColors.onHeader),
+                Icon(
+                  Icons.help_outline_rounded,
+                  size: 18,
+                  color: posColors.onHeader,
+                ),
                 const SizedBox(width: AppSizes.spaceXs),
                 Expanded(
                   child: Text(
@@ -401,29 +417,31 @@ class _MergeHelpPanelState extends State<MergeHelpPanel> {
                 Container(
                   width: 240,
                   height: 32,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: AppSizes.spaceSm),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSizes.spaceSm,
+                  ),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: posColors.fieldBackground,
-                    borderRadius:
-                        BorderRadius.circular(AppSizes.masterFieldRadius),
+                    borderRadius: BorderRadius.circular(
+                      AppSizes.masterFieldRadius,
+                    ),
                     border: Border.all(color: posColors.fieldBorder),
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.search_rounded,
-                          size: 16, color: posColors.cardContent),
+                      Icon(
+                        Icons.search_rounded,
+                        size: 16,
+                        color: posColors.cardContent,
+                      ),
                       const SizedBox(width: AppSizes.spaceXs),
                       Expanded(
                         child: TextField(
                           controller: widget.searchController,
                           focusNode: widget.searchFocus,
                           onChanged: widget.onSearchChanged,
-                          onSubmitted: (_) {
-                            final match = activeId != null ? byId[activeId] : null;
-                            if (match != null) widget.onPick(match);
-                          },
+                          onSubmitted: (_) => widget.onSubmitSearch(),
                           style: textTheme.bodyMedium?.copyWith(
                             fontSize: 13,
                             height: 1.15,
@@ -456,10 +474,7 @@ class _MergeHelpPanelState extends State<MergeHelpPanel> {
                   child: const Text('Esc'),
                 ),
                 FilledButton(
-                  onPressed: () {
-                    final match = activeId != null ? byId[activeId] : null;
-                    if (match != null) widget.onPick(match);
-                  },
+                  onPressed: widget.onSubmitSearch,
                   style: FilledButton.styleFrom(
                     minimumSize: const Size(74, 32),
                     padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -470,7 +485,8 @@ class _MergeHelpPanelState extends State<MergeHelpPanel> {
                 ),
                 if (widget.mode == MergeEntityMode.itemMaster)
                   InkWell(
-                    onTap: () => widget.onWithStockChanged(!widget.withStockOnly),
+                    onTap: () =>
+                        widget.onWithStockChanged(!widget.withStockOnly),
                     borderRadius: BorderRadius.circular(AppSizes.radiusSm),
                     child: Container(
                       height: 32,
@@ -519,55 +535,70 @@ class _MergeHelpPanelState extends State<MergeHelpPanel> {
             ),
           ),
           Expanded(
-            child: LayoutBuilder(
-              builder: (context, tableConstraints) {
-                final compact = tableConstraints.maxWidth < 540;
-                final columns = widget.mode == MergeEntityMode.itemMaster
-                    ? (compact ? _itemCompactCols : _itemCols)
-                    : (compact ? _accountCompactCols : _accountCols);
+            child: widget.candidatesAsync.when(
+              loading: () =>
+                  const LoadingState(message: 'Loading Help records...'),
+              error: (err, _) => ErrorState(
+                message: err
+                    .toString()
+                    .replaceFirst('FormatException: ', '')
+                    .replaceFirst('Bad state: ', ''),
+                onRetry: widget.onRetry,
+              ),
+              data: (candidates) => LayoutBuilder(
+                builder: (context, tableConstraints) {
+                  final compact = tableConstraints.maxWidth < 540;
+                  final columns = widget.mode == MergeEntityMode.itemMaster
+                      ? (compact ? _itemCompactCols : _itemCols)
+                      : (compact ? _accountCompactCols : _accountCols);
 
-                final rows = [
-                  for (final c in widget.candidates)
-                    AppDataRow(
-                      id: c.id,
-                      cells: widget.mode == MergeEntityMode.itemMaster
-                          ? (compact
-                              ? [c.name, c.code, '${c.stock}']
-                              : [
-                                  c.name,
-                                  c.code,
-                                  c.expiryLabel,
-                                  Money.format(c.ratePaise),
-                                  '${c.stock}',
-                                  Money.format(c.mrpPaise),
-                                ])
-                          : (compact
-                              ? [c.name, c.code, Money.format(c.balancePaise)]
-                              : [
-                                  c.name,
-                                  c.code,
-                                  c.groupLabel,
-                                  Money.format(c.balancePaise),
-                                ]),
-                    ),
-                ];
+                  final rows = [
+                    for (final c in candidates)
+                      AppDataRow(
+                        id: c.id,
+                        cells: widget.mode == MergeEntityMode.itemMaster
+                            ? (compact
+                                  ? [c.name, c.code, '${c.stock}']
+                                  : [
+                                      c.name,
+                                      c.code,
+                                      c.expiryLabel,
+                                      Money.format(c.ratePaise),
+                                      '${c.stock}',
+                                      Money.format(c.mrpPaise),
+                                    ])
+                            : (compact
+                                  ? [
+                                      c.name,
+                                      c.code,
+                                      Money.format(c.balancePaise),
+                                    ]
+                                  : [
+                                      c.name,
+                                      c.code,
+                                      c.groupLabel,
+                                      Money.format(c.balancePaise),
+                                    ]),
+                      ),
+                  ];
 
-                return AppDataTable(
-                  columns: columns,
-                  rows: rows,
-                  selectedId: activeId,
-                  emptyMessage: 'No matching records found.',
-                  onSelect: (id) {
-                    widget.onHighlight(id);
-                    final match = byId[id];
-                    if (match != null) widget.onPick(match);
-                  },
-                  onConfirm: (id) {
-                    final match = byId[id];
-                    if (match != null) widget.onPick(match);
-                  },
-                );
-              },
+                  return AppDataTable(
+                    columns: columns,
+                    rows: rows,
+                    selectedId: activeId,
+                    emptyMessage: 'No matching records found.',
+                    onSelect: (id) {
+                      widget.onHighlight(id);
+                      final match = byId[id];
+                      if (match != null) widget.onPick(match);
+                    },
+                    onConfirm: (id) {
+                      final match = byId[id];
+                      if (match != null) widget.onPick(match);
+                    },
+                  );
+                },
+              ),
             ),
           ),
         ],

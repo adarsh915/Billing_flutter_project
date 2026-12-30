@@ -11,9 +11,9 @@ import '../../../../../core/widgets/confirm_dialog.dart';
 import '../../../../../core/widgets/error_state.dart';
 import '../../../../../core/widgets/loading_state.dart';
 import '../../../../../core/widgets/master/app_data_table.dart';
-import '../../../../../core/widgets/master/lookup_panel.dart';
 import '../../../../../data/models/user_rights.dart';
 import '../../../widgets/utility_action_card.dart';
+import '../../../widgets/utility_lookup_dialog.dart';
 import '../providers/user_rights_provider.dart';
 import '../widgets/user_rights_module_card.dart';
 
@@ -118,39 +118,24 @@ class _UserRightsScreenState extends ConsumerState<UserRightsScreen> {
   Future<void> _openUserLookup() async {
     final users = await ref.read(userRightsUsersProvider.future);
     if (!mounted) return;
-    String selectedId = ref.read(selectedUserRightsIdProvider);
-
-    final chosenId = await showDialog<String>(
-      context: context,
-      builder: (context) => Dialog(
-        backgroundColor: Colors.transparent,
-        child: SizedBox(
-          width: 520,
-          height: 360,
-          child: StatefulBuilder(
-            builder: (context, setDialogState) => LookupPanel(
-              title: 'LOOK-UP USER',
-              selectedId: selectedId,
-              autofocus: true,
-              columns: const [
-                AppDataColumn(label: 'User ID', width: 110),
-                AppDataColumn(label: 'User Name', flex: 2),
-                AppDataColumn(label: 'Role', flex: 1),
-              ],
-              rows: [
-                for (final user in users)
-                  AppDataRow(
-                    id: user.id,
-                    cells: [user.code, user.name, user.roleLabel],
-                  ),
-              ],
-              onSelect: (id) => setDialogState(() => selectedId = id),
-              onConfirm: (id) => Navigator.of(context).pop(id),
-              onClose: () => Navigator.of(context).pop(),
-            ),
-          ),
-        ),
-      ),
+    final chosenId = await UtilityLookupDialog.show<UserAccountSummary>(
+      context,
+      title: 'LOOK-UP USER',
+      searchHint: 'Search user id, name, or role...',
+      items: users,
+      initialSelectedId: ref.read(selectedUserRightsIdProvider),
+      columns: const [
+        AppDataColumn(label: 'User ID', width: 110),
+        AppDataColumn(label: 'User Name', flex: 2),
+        AppDataColumn(label: 'Role', flex: 1),
+      ],
+      itemId: (u) => u.id,
+      itemCells: (u) => [u.code, u.name, u.roleLabel],
+      matchesQuery: (u, q) =>
+          u.code.toLowerCase().contains(q) ||
+          u.name.toLowerCase().contains(q) ||
+          u.roleLabel.toLowerCase().contains(q),
+      emptyMessage: 'No matching users found.',
     );
 
     if (chosenId != null && mounted) {
