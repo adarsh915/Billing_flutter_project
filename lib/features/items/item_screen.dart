@@ -683,6 +683,7 @@ class _ItemScreenState extends ConsumerState<ItemScreen> {
                   Expanded(
                     child: LookupPanel(
                       title: 'LOOK-UP (${filteredRecords.length})',
+                      enableSearch: false,
                       columns: _lookupColumns,
                       rows: [
                         for (final item in filteredRecords)
