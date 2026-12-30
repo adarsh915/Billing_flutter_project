@@ -9,6 +9,51 @@ enum ImportMasterMode {
 
   const ImportMasterMode(this.label);
   final String label;
+
+  /// Expected Excel column headers shown for this mode before and after file load.
+  List<String> get previewColumns => switch (this) {
+        ImportMasterMode.item => const [
+            'CODE',
+            'ITEMNAME',
+            'MRP',
+            'SALE RATE',
+            'GROUP1',
+            'GROUP2',
+            'GROUP3',
+            'GROUP4',
+            'GROUP5',
+            'GROUP6',
+            'GROUP7',
+            'GROUP8',
+            'GST',
+          ],
+        ImportMasterMode.customer => const [
+            'CODE',
+            'NAME',
+            'GROUP',
+            'ADDRESS1',
+            'ADDRESS2',
+            'ADDRESS3',
+            'TEL.NO',
+            'EMAIL',
+          ],
+        ImportMasterMode.combos => const [
+            'COMBO CODE',
+            'COMBO NAME',
+            'ITEM CODE',
+            'ITEM NAME',
+            'QTY',
+            'RATE',
+          ],
+        ImportMasterMode.recipe => const [
+            'RECIPE CODE',
+            'FINISHED ITEM',
+            'RAW MATERIAL',
+            'QTY',
+            'UNIT',
+            'COST',
+          ],
+      };
 }
 
 /// Column + row preview loaded from an Excel/CSV master sheet.

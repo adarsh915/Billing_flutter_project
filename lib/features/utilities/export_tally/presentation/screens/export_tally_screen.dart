@@ -10,11 +10,11 @@ import '../../../../../core/theme/app_sizes.dart';
 import '../../../../../core/widgets/error_state.dart';
 import '../../../../../core/widgets/loading_state.dart';
 import '../../../../../core/widgets/master/app_data_table.dart';
-import '../../../../../core/widgets/master/lookup_panel.dart';
 import '../../../../../data/dummy/export_tally_dummy.dart';
 import '../../../../../data/models/export_tally.dart';
 import '../../../widgets/utility_action_card.dart';
 import '../../../widgets/utility_date_box.dart';
+import '../../../widgets/utility_lookup_dialog.dart';
 import '../../../widgets/utility_popup_box.dart';
 import '../providers/export_tally_provider.dart';
 import '../widgets/export_tally_widgets.dart';
@@ -61,7 +61,7 @@ class _ExportTallyScreenState extends ConsumerState<ExportTallyScreen> {
   Future<void> _lookupCustomer() async {
     final customers = await ref.read(exportTallyCustomersProvider.future);
     if (!mounted) return;
-    String selectedId = customers
+    final selectedId = customers
             .where((c) =>
                 c.code.toUpperCase() ==
                 _customerCtrl.text.trim().toUpperCase())
@@ -69,41 +69,28 @@ class _ExportTallyScreenState extends ConsumerState<ExportTallyScreen> {
             ?.id ??
         customers.first.id;
 
-    final chosenId = await showDialog<String>(
-      context: context,
-      builder: (context) => Dialog(
-        backgroundColor: Colors.transparent,
-        child: SizedBox(
-          width: 540,
-          height: 360,
-          child: StatefulBuilder(
-            builder: (context, setDialogState) => LookupPanel(
-              title: 'LOOK-UP CUSTOMER',
-              selectedId: selectedId,
-              autofocus: true,
-              columns: const [
-                AppDataColumn(label: 'Code', width: 92),
-                AppDataColumn(label: 'Customer Name', flex: 2),
-                AppDataColumn(label: 'GSTIN', flex: 1),
-              ],
-              rows: [
-                for (final c in customers)
-                  AppDataRow(
-                    id: c.id,
-                    cells: [
-                      c.code.isEmpty ? 'ALL' : c.code,
-                      c.name,
-                      c.gstin,
-                    ],
-                  ),
-              ],
-              onSelect: (id) => setDialogState(() => selectedId = id),
-              onConfirm: (id) => Navigator.of(context).pop(id),
-              onClose: () => Navigator.of(context).pop(),
-            ),
-          ),
-        ),
-      ),
+    final chosenId = await UtilityLookupDialog.show<TallyCustomerAccount>(
+      context,
+      title: 'LOOK-UP CUSTOMER',
+      searchHint: 'Search customer code, name, or GSTIN...',
+      items: customers,
+      initialSelectedId: selectedId,
+      columns: const [
+        AppDataColumn(label: 'Code', width: 92),
+        AppDataColumn(label: 'Customer Name', flex: 2),
+        AppDataColumn(label: 'GSTIN', flex: 1),
+      ],
+      itemId: (c) => c.id,
+      itemCells: (c) => [
+        c.code.isEmpty ? 'ALL' : c.code,
+        c.name,
+        c.gstin,
+      ],
+      matchesQuery: (c, q) =>
+          (c.code.isEmpty ? 'all' : c.code.toLowerCase()).contains(q) ||
+          c.name.toLowerCase().contains(q) ||
+          c.gstin.toLowerCase().contains(q),
+      emptyMessage: 'No matching customers found.',
     );
 
     if (chosenId != null && mounted) {

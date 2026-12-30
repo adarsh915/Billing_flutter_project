@@ -49,12 +49,27 @@ final itemMergingFilterProvider =
   ItemMergingFilterNotifier.new,
 );
 
-final itemMergingCandidatesProvider =
+final itemMergingAllCandidatesProvider =
     FutureProvider<List<MergeCandidate>>((ref) {
+  final mode = ref.watch(itemMergingFilterProvider.select((s) => s.mode));
+  return ref.watch(itemMergingRepositoryProvider).fetchCandidates(mode: mode);
+});
+
+final itemMergingCandidatesProvider =
+    Provider<AsyncValue<List<MergeCandidate>>>((ref) {
+  final allAsync = ref.watch(itemMergingAllCandidatesProvider);
   final filter = ref.watch(itemMergingFilterProvider);
-  return ref.watch(itemMergingRepositoryProvider).fetchCandidates(
-        mode: filter.mode,
-        query: filter.query,
-        withStockOnly: filter.withStockOnly,
-      );
+  final q = filter.query.trim().toLowerCase();
+
+  return allAsync.whenData((list) {
+    if (!filter.withStockOnly && q.isEmpty) return list;
+    return list.where((c) {
+      if (filter.withStockOnly && c.stock <= 0) return false;
+      if (q.isNotEmpty) {
+        final hay = '${c.code} ${c.name} ${c.groupLabel}'.toLowerCase();
+        if (!hay.contains(q)) return false;
+      }
+      return true;
+    }).toList();
+  });
 });

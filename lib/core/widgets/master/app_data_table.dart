@@ -36,8 +36,8 @@ class AppDataTable extends StatelessWidget {
     super.key,
     required this.columns,
     required this.rows,
-    required this.selectedId,
-    required this.onSelect,
+    this.selectedId,
+    this.onSelect,
     this.onConfirm,
     this.emptyMessage = 'No records found.',
     this.autofocus = false,
@@ -46,24 +46,26 @@ class AppDataTable extends StatelessWidget {
   final List<AppDataColumn> columns;
   final List<AppDataRow> rows;
   final String? selectedId;
-  final ValueChanged<String> onSelect;
+  final ValueChanged<String>? onSelect;
   final ValueChanged<String>? onConfirm;
   final String emptyMessage;
   final bool autofocus;
 
   void _moveSelection(int delta) {
-    if (rows.isEmpty) return;
+    final select = onSelect;
+    if (select == null || rows.isEmpty) return;
     final currentIndex = rows.indexWhere((row) => row.id == selectedId);
     final nextIndex = currentIndex == -1
         ? 0
         : (currentIndex + delta).clamp(0, rows.length - 1);
-    onSelect(rows[nextIndex].id);
+    select(rows[nextIndex].id);
   }
 
   void _confirmSelection() {
-    if (rows.isEmpty) return;
+    final select = onSelect;
+    if (select == null || rows.isEmpty) return;
     final targetId = selectedId ?? rows.first.id;
-    onSelect(targetId);
+    select(targetId);
     onConfirm?.call(targetId);
   }
 
@@ -122,41 +124,46 @@ class AppDataTable extends StatelessWidget {
                       itemCount: rows.length,
                       itemBuilder: (context, index) {
                         final row = rows[index];
-                        final isSelected = row.id == selectedId;
-                        return InkWell(
-                          key: ValueKey(row.id),
-                          onTap: () {
-                            onSelect(row.id);
-                            onConfirm?.call(row.id);
-                          },
-                          hoverColor: posColors.cardHoverBackground,
-                          child: Container(
-                            height: AppSizes.masterLookupRowHeight,
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? posColors.selectedRow
-                                  : Colors.transparent,
-                              border: Border(
-                                bottom: BorderSide(
-                                  color: posColors.cardBorder.withValues(
-                                    alpha: 0.35,
-                                  ),
+                        final select = onSelect;
+                        final isSelected =
+                            select != null && row.id == selectedId;
+                        final rowContent = Container(
+                          key: select == null ? ValueKey(row.id) : null,
+                          height: AppSizes.masterLookupRowHeight,
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? posColors.selectedRow
+                                : Colors.transparent,
+                            border: Border(
+                              bottom: BorderSide(
+                                color: posColors.cardBorder.withValues(
+                                  alpha: 0.35,
                                 ),
                               ),
                             ),
-                            child: Row(
-                              children: [
-                                for (var i = 0; i < columns.length; i++)
-                                  _buildBodyCell(
-                                    context,
-                                    columns[i],
-                                    i < row.cells.length ? row.cells[i] : '',
-                                    isSelected: isSelected,
-                                    isLast: i == columns.length - 1,
-                                  ),
-                              ],
-                            ),
                           ),
+                          child: Row(
+                            children: [
+                              for (var i = 0; i < columns.length; i++)
+                                _buildBodyCell(
+                                  context,
+                                  columns[i],
+                                  i < row.cells.length ? row.cells[i] : '',
+                                  isSelected: isSelected,
+                                  isLast: i == columns.length - 1,
+                                ),
+                            ],
+                          ),
+                        );
+                        if (select == null) return rowContent;
+                        return InkWell(
+                          key: ValueKey(row.id),
+                          onTap: () {
+                            select(row.id);
+                            onConfirm?.call(row.id);
+                          },
+                          hoverColor: posColors.cardHoverBackground,
+                          child: rowContent,
                         );
                       },
                     ),

@@ -123,6 +123,24 @@ void main() {
         expect(find.text(mode.label), findsWidgets);
       }
 
+      // Column headers render immediately for Item, Customer, and Combos before file load.
+      expect(find.text('ITEMNAME'), findsOneWidget);
+      expect(find.text('GROUP8'), findsOneWidget);
+
+      await tester.tap(find.text('Import Customer'));
+      await tester.pumpAndSettle();
+      expect(find.text('ADDRESS1'), findsOneWidget);
+      expect(find.text('TEL.NO'), findsOneWidget);
+      expect(find.text('EMAIL'), findsOneWidget);
+
+      await tester.tap(find.text('Import Combos'));
+      await tester.pumpAndSettle();
+      expect(find.text('COMBO CODE'), findsOneWidget);
+      expect(find.text('RATE'), findsOneWidget);
+
+      await tester.tap(find.text('Import Item'));
+      await tester.pumpAndSettle();
+
       await tester.tap(find.text('?'));
       await tester.pumpAndSettle();
 

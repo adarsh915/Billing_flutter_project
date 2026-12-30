@@ -113,10 +113,19 @@ void main() {
 
     expect(find.text('Saved'), findsOneWidget);
 
-    // Open Lookup dialog via '?' button and switch to CASH1.
+    // Tapping a permission row label must NOT toggle rights directly.
+    await tester.tap(find.text('Order'));
+    await tester.pumpAndSettle();
+    expect(find.text('Saved'), findsOneWidget);
+    expect(find.text('Unsaved Changes'), findsNothing);
+
+    // Open Lookup dialog via '?' button, search & filter, and switch to CASH1.
     await tester.tap(find.text('?'));
     await tester.pumpAndSettle();
     expect(find.text('LOOK-UP USER'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, 'Pooja');
+    await tester.pumpAndSettle();
+    expect(find.text('Ramesh Sharma'), findsNothing);
     await tester.tap(find.text('Pooja Verma'));
     await tester.pumpAndSettle();
 

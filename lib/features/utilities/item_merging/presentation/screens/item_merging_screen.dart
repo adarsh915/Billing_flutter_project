@@ -9,8 +9,6 @@ import '../../../../../core/shortcuts/master_shortcuts.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_sizes.dart';
 import '../../../../../core/widgets/confirm_dialog.dart';
-import '../../../../../core/widgets/error_state.dart';
-import '../../../../../core/widgets/loading_state.dart';
 import '../../../../../data/models/item_merging.dart';
 import '../../../widgets/utility_action_card.dart';
 import '../providers/item_merging_provider.dart';
@@ -50,6 +48,21 @@ class _ItemMergingScreenState extends ConsumerState<ItemMergingScreen> {
       if (!mounted) return;
       ref.read(itemMergingFilterProvider.notifier).setQuery(text);
     });
+  }
+
+  void _onSubmitSearch() {
+    _searchDebounce?.cancel();
+    ref.read(itemMergingFilterProvider.notifier).setQuery(_searchCtrl.text);
+    final candidates =
+        ref.read(itemMergingCandidatesProvider).value ?? const <MergeCandidate>[];
+    if (candidates.isEmpty) {
+      _searchFocus.requestFocus();
+      return;
+    }
+    final match = candidates.where((c) => c.id == _highlightedHelpId).firstOrNull ??
+        candidates.first;
+    _pickCandidate(match);
+    _searchFocus.requestFocus();
   }
 
   void _focusSlot(MergeTargetSlot slot) {
@@ -126,7 +139,7 @@ class _ItemMergingScreenState extends ConsumerState<ItemMergingScreen> {
             newRecord: newRec,
           );
       if (!mounted) return;
-      ref.invalidate(itemMergingCandidatesProvider);
+      ref.invalidate(itemMergingAllCandidatesProvider);
       setState(() {
         _merging = false;
         _oldRecord = null;
@@ -306,35 +319,28 @@ class _ItemMergingScreenState extends ConsumerState<ItemMergingScreen> {
       ],
     );
 
-    final rightHelp = candidatesAsync.when(
-      loading: () => const LoadingState(message: 'Loading Help records...'),
-      error: (err, _) => ErrorState(
-        message: err
-            .toString()
-            .replaceFirst('FormatException: ', '')
-            .replaceFirst('Bad state: ', ''),
-        onRetry: () => ref.invalidate(itemMergingCandidatesProvider),
-      ),
-      data: (list) => MergeHelpPanel(
-        mode: filter.mode,
-        activeSlot: _activeSlot,
-        searchController: _searchCtrl,
-        searchFocus: _searchFocus,
-        withStockOnly: filter.withStockOnly,
-        candidates: list,
-        highlightedId: _highlightedHelpId,
-        onSearchChanged: _onSearchChanged,
-        onWithStockChanged: (v) =>
-            ref.read(itemMergingFilterProvider.notifier).setWithStockOnly(v),
-        onSwitchSlot: (slot) => setState(() => _activeSlot = slot),
-        onHighlight: (id) => setState(() => _highlightedHelpId = id),
-        onPick: _pickCandidate,
-        onClearSearch: () {
-          _searchDebounce?.cancel();
-          _searchCtrl.clear();
-          ref.read(itemMergingFilterProvider.notifier).setQuery('');
-        },
-      ),
+    final rightHelp = MergeHelpPanel(
+      mode: filter.mode,
+      activeSlot: _activeSlot,
+      searchController: _searchCtrl,
+      searchFocus: _searchFocus,
+      withStockOnly: filter.withStockOnly,
+      candidatesAsync: candidatesAsync,
+      highlightedId: _highlightedHelpId,
+      onSearchChanged: _onSearchChanged,
+      onSubmitSearch: _onSubmitSearch,
+      onWithStockChanged: (v) =>
+          ref.read(itemMergingFilterProvider.notifier).setWithStockOnly(v),
+      onSwitchSlot: (slot) => setState(() => _activeSlot = slot),
+      onHighlight: (id) => setState(() => _highlightedHelpId = id),
+      onPick: _pickCandidate,
+      onClearSearch: () {
+        _searchDebounce?.cancel();
+        _searchCtrl.clear();
+        ref.read(itemMergingFilterProvider.notifier).setQuery('');
+        _searchFocus.requestFocus();
+      },
+      onRetry: () => ref.invalidate(itemMergingAllCandidatesProvider),
     );
 
     return CallbackShortcuts(

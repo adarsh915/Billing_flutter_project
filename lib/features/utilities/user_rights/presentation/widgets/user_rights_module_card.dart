@@ -241,19 +241,16 @@ class _PermissionRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
-            child: InkWell(
-              onTap: () => onChanged(!item.allowed),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  item.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.bodyMedium?.copyWith(
-                    fontSize: metrics.fontSize,
-                    color: posColors.cardContent,
-                    fontWeight: FontWeight.w700,
-                  ),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                item.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.bodyMedium?.copyWith(
+                  fontSize: metrics.fontSize,
+                  color: posColors.cardContent,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
