@@ -281,7 +281,7 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
             autofocus: true,
             child: MasterScaffold(
               titleIcon: Icons.payments_rounded,
-              title: 'Payment Method Master',
+              title: 'Payment Mode Master',
               subtitle: 'Manage Payment Methods',
               formBody: formBody,
               actions: [

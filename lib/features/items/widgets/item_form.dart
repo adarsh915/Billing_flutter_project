@@ -20,12 +20,15 @@ class ItemForm extends StatelessWidget {
     required this.happyHourRateController,
     required this.purchaseRateController,
     required this.openingStockController,
-    required this.morningTimeController,
+    required this.morningTimeFromController,
+    required this.morningTimeToController,
+    required this.eveningTimeFromController,
+    required this.eveningTimeToController,
     required this.closingStockController,
     required this.leastQtyController,
     required this.reorderLevelController,
     required this.nextReorderLevelController,
-    required this.cessController,
+    required this.onlineRateController,
     required this.hsnController,
     required this.parentItemController,
     required this.displayLocationController,
@@ -85,12 +88,15 @@ class ItemForm extends StatelessWidget {
   final TextEditingController happyHourRateController;
   final TextEditingController purchaseRateController;
   final TextEditingController openingStockController;
-  final TextEditingController morningTimeController;
+  final TextEditingController morningTimeFromController;
+  final TextEditingController morningTimeToController;
+  final TextEditingController eveningTimeFromController;
+  final TextEditingController eveningTimeToController;
   final TextEditingController closingStockController;
   final TextEditingController leastQtyController;
   final TextEditingController reorderLevelController;
   final TextEditingController nextReorderLevelController;
-  final TextEditingController cessController;
+  final TextEditingController onlineRateController;
   final TextEditingController hsnController;
   final TextEditingController parentItemController;
   final TextEditingController displayLocationController;
@@ -156,6 +162,65 @@ class ItemForm extends StatelessWidget {
         final isMobile = constraints.maxWidth < 480;
         final labelW = isMobile ? 124.0 : 148.0;
 
+        final codeLabel = Text(
+          'Item Code :',
+          style: textTheme.titleSmall?.copyWith(
+            color: posColors.cardContent,
+            fontWeight: FontWeight.w700,
+          ),
+        );
+        final codeBox = ItemTextBox(
+          controller: idController,
+          readOnly: idReadOnly,
+          width: 128,
+        );
+        final lookupButton = SizedBox(
+          height: 36,
+          child: FilledButton.icon(
+            onPressed: onLookup,
+            style: FilledButton.styleFrom(
+              backgroundColor: posColors.accent,
+              foregroundColor: posColors.onHeader,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSizes.spaceLg,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppSizes.masterFieldRadius),
+              ),
+            ),
+            icon: const Icon(Icons.search_rounded, size: 18),
+            label: Text(
+              'Lookup [F2]',
+              style: textTheme.bodyMedium?.copyWith(
+                color: posColors.onHeader,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        );
+        final namePreview = Container(
+          height: 36,
+          alignment: Alignment.centerLeft,
+          padding: const EdgeInsets.symmetric(horizontal: AppSizes.spaceLg),
+          decoration: BoxDecoration(
+            color: posColors.fieldBackground,
+            borderRadius: BorderRadius.circular(AppSizes.masterFieldRadius),
+            border: Border.all(color: posColors.fieldBorder),
+          ),
+          child: Tooltip(
+            message: nameController.text,
+            child: Text(
+              nameController.text.isEmpty ? '—' : nameController.text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.bodyMedium?.copyWith(
+                color: posColors.cardContent,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        );
+
         final idBar = Container(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSizes.spaceLg,
@@ -165,73 +230,29 @@ class ItemForm extends StatelessWidget {
             color: posColors.softBlueBar,
             borderRadius: BorderRadius.circular(AppSizes.radiusCard),
           ),
-          child: Wrap(
-            spacing: AppSizes.spaceMd,
-            runSpacing: AppSizes.spaceSm,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(
-                'Item Code :',
-                style: textTheme.titleSmall?.copyWith(
-                  color: posColors.cardContent,
-                  fontWeight: FontWeight.w700,
+          child: constraints.maxWidth >= 520
+              ? Row(
+                  children: [
+                    codeLabel,
+                    const SizedBox(width: AppSizes.spaceMd),
+                    codeBox,
+                    const SizedBox(width: AppSizes.spaceMd),
+                    lookupButton,
+                    const SizedBox(width: AppSizes.spaceMd),
+                    Expanded(child: namePreview),
+                  ],
+                )
+              : Wrap(
+                  spacing: AppSizes.spaceMd,
+                  runSpacing: AppSizes.spaceSm,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    codeLabel,
+                    codeBox,
+                    lookupButton,
+                    if (constraints.maxWidth >= 340) namePreview,
+                  ],
                 ),
-              ),
-              ItemTextBox(
-                controller: idController,
-                readOnly: idReadOnly,
-                width: 148,
-              ),
-              SizedBox(
-                height: 36,
-                child: FilledButton.icon(
-                  onPressed: onLookup,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: posColors.accent,
-                    foregroundColor: posColors.onHeader,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSizes.spaceLg,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(AppSizes.masterFieldRadius),
-                    ),
-                  ),
-                  icon: const Icon(Icons.search_rounded, size: 18),
-                  label: Text(
-                    'Lookup [F2]',
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: posColors.onHeader,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-              if (isWide)
-                Container(
-                  constraints: const BoxConstraints(minWidth: 240, maxWidth: 420),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSizes.spaceLg,
-                    vertical: 7,
-                  ),
-                  decoration: BoxDecoration(
-                    color: posColors.fieldBackground,
-                    borderRadius:
-                        BorderRadius.circular(AppSizes.masterFieldRadius),
-                    border: Border.all(color: posColors.fieldBorder),
-                  ),
-                  child: Text(
-                    nameController.text.isEmpty ? '—' : nameController.text,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: posColors.cardContent,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-            ],
-          ),
         );
 
         final leftColumn = Column(
@@ -363,83 +384,19 @@ class ItemForm extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSizes.spaceSm),
-            ItemFieldRow(
-              label: 'Opening Stock',
+            _StockAndTimingSection(
               labelWidth: labelW,
-              child: Wrap(
-                spacing: AppSizes.spaceSm,
-                runSpacing: AppSizes.spaceXs,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  ItemTextBox(
-                    controller: openingStockController,
-                    readOnly: readOnly,
-                    width: 82,
-                    textAlign: TextAlign.right,
-                    inputFormatters: [moneyFmt],
-                  ),
-                  Text(
-                    'Morning',
-                    style: textTheme.bodySmall?.copyWith(
-                      color: posColors.cardContent,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  ItemTextBox(
-                    controller: morningTimeController,
-                    readOnly: readOnly,
-                    width: 72,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSizes.spaceSm),
-            ItemFieldRow(
-              label: 'Closing Stock',
-              labelWidth: labelW,
-              child: ItemTextBox(
-                controller: closingStockController,
-                readOnly: readOnly,
-                width: 96,
-                textAlign: TextAlign.right,
-                inputFormatters: [moneyFmt],
-              ),
-            ),
-            const SizedBox(height: AppSizes.spaceSm),
-            ItemFieldRow(
-              label: 'Least Quantity',
-              labelWidth: labelW,
-              child: ItemTextBox(
-                controller: leastQtyController,
-                readOnly: readOnly,
-                width: 96,
-                textAlign: TextAlign.right,
-                inputFormatters: [moneyFmt],
-              ),
-            ),
-            const SizedBox(height: AppSizes.spaceSm),
-            ItemFieldRow(
-              label: 'Reorder Level',
-              labelWidth: labelW,
-              child: ItemTextBox(
-                controller: reorderLevelController,
-                readOnly: readOnly,
-                width: 96,
-                textAlign: TextAlign.right,
-                inputFormatters: [moneyFmt],
-              ),
-            ),
-            const SizedBox(height: AppSizes.spaceSm),
-            ItemFieldRow(
-              label: 'Next Reorder Lvl',
-              labelWidth: labelW,
-              child: ItemTextBox(
-                controller: nextReorderLevelController,
-                readOnly: readOnly,
-                width: 96,
-                textAlign: TextAlign.right,
-                inputFormatters: [moneyFmt],
-              ),
+              readOnly: readOnly,
+              moneyFmt: moneyFmt,
+              openingStockController: openingStockController,
+              closingStockController: closingStockController,
+              leastQtyController: leastQtyController,
+              reorderLevelController: reorderLevelController,
+              nextReorderLevelController: nextReorderLevelController,
+              morningTimeFromController: morningTimeFromController,
+              morningTimeToController: morningTimeToController,
+              eveningTimeFromController: eveningTimeFromController,
+              eveningTimeToController: eveningTimeToController,
             ),
             const SizedBox(height: AppSizes.spaceSm),
             ItemFieldRow(
@@ -470,13 +427,16 @@ class ItemForm extends StatelessWidget {
             ),
             const SizedBox(height: AppSizes.spaceSm),
             ItemFieldRow(
-              label: 'Cess %',
+              label: 'Online Rate',
               labelWidth: labelW,
               child: ItemTextBox(
-                controller: cessController,
+                controller: onlineRateController,
                 readOnly: readOnly,
                 width: 96,
-                inputFormatters: [digitsFmt],
+                textAlign: TextAlign.right,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [moneyFmt],
               ),
             ),
             const SizedBox(height: AppSizes.spaceSm),
@@ -838,6 +798,697 @@ class ItemForm extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Side-by-side stock inputs and Morning/Evening time range pickers matching the reference layout.
+class _StockAndTimingSection extends StatelessWidget {
+  const _StockAndTimingSection({
+    required this.labelWidth,
+    required this.readOnly,
+    required this.moneyFmt,
+    required this.openingStockController,
+    required this.closingStockController,
+    required this.leastQtyController,
+    required this.reorderLevelController,
+    required this.nextReorderLevelController,
+    required this.morningTimeFromController,
+    required this.morningTimeToController,
+    required this.eveningTimeFromController,
+    required this.eveningTimeToController,
+  });
+
+  final double labelWidth;
+  final bool readOnly;
+  final TextInputFormatter moneyFmt;
+  final TextEditingController openingStockController;
+  final TextEditingController closingStockController;
+  final TextEditingController leastQtyController;
+  final TextEditingController reorderLevelController;
+  final TextEditingController nextReorderLevelController;
+  final TextEditingController morningTimeFromController;
+  final TextEditingController morningTimeToController;
+  final TextEditingController eveningTimeFromController;
+  final TextEditingController eveningTimeToController;
+
+  @override
+  Widget build(BuildContext context) {
+    final stockColumn = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ItemFieldRow(
+          label: 'Opening Stock',
+          labelWidth: labelWidth,
+          child: ItemTextBox(
+            controller: openingStockController,
+            readOnly: readOnly,
+            width: 96,
+            textAlign: TextAlign.right,
+            inputFormatters: [moneyFmt],
+          ),
+        ),
+        const SizedBox(height: AppSizes.spaceSm),
+        ItemFieldRow(
+          label: 'Closing Stock',
+          labelWidth: labelWidth,
+          child: ItemTextBox(
+            controller: closingStockController,
+            readOnly: readOnly,
+            width: 96,
+            textAlign: TextAlign.right,
+            inputFormatters: [moneyFmt],
+          ),
+        ),
+        const SizedBox(height: AppSizes.spaceSm),
+        ItemFieldRow(
+          label: 'Least Quantity',
+          labelWidth: labelWidth,
+          child: ItemTextBox(
+            controller: leastQtyController,
+            readOnly: readOnly,
+            width: 96,
+            textAlign: TextAlign.right,
+            inputFormatters: [moneyFmt],
+          ),
+        ),
+        const SizedBox(height: AppSizes.spaceSm),
+        ItemFieldRow(
+          label: 'Reorder Level',
+          labelWidth: labelWidth,
+          child: ItemTextBox(
+            controller: reorderLevelController,
+            readOnly: readOnly,
+            width: 96,
+            textAlign: TextAlign.right,
+            inputFormatters: [moneyFmt],
+          ),
+        ),
+        const SizedBox(height: AppSizes.spaceSm),
+        ItemFieldRow(
+          label: 'Next To Reorder Lvl.',
+          labelWidth: labelWidth,
+          child: ItemTextBox(
+            controller: nextReorderLevelController,
+            readOnly: readOnly,
+            width: 96,
+            textAlign: TextAlign.right,
+            inputFormatters: [moneyFmt],
+          ),
+        ),
+      ],
+    );
+
+    final timingColumn = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _TimeRangeField(
+          title: 'Morning Time',
+          fromController: morningTimeFromController,
+          toController: morningTimeToController,
+          readOnly: readOnly,
+          defaultFrom: const TimeOfDay(hour: 9, minute: 0),
+          defaultTo: const TimeOfDay(hour: 12, minute: 0),
+        ),
+        const SizedBox(height: AppSizes.spaceMd),
+        _TimeRangeField(
+          title: 'Evening Time',
+          fromController: eveningTimeFromController,
+          toController: eveningTimeToController,
+          readOnly: readOnly,
+          defaultFrom: const TimeOfDay(hour: 17, minute: 0),
+          defaultTo: const TimeOfDay(hour: 21, minute: 0),
+        ),
+      ],
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth >= 430) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: labelWidth + AppSizes.spaceMd + 96,
+                child: stockColumn,
+              ),
+              const SizedBox(width: AppSizes.spaceLg),
+              Expanded(child: timingColumn),
+            ],
+          );
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            stockColumn,
+            const SizedBox(height: AppSizes.spaceMd),
+            timingColumn,
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _TimeRangeField extends StatefulWidget {
+  const _TimeRangeField({
+    required this.title,
+    required this.fromController,
+    required this.toController,
+    required this.readOnly,
+    required this.defaultFrom,
+    required this.defaultTo,
+  });
+
+  final String title;
+  final TextEditingController fromController;
+  final TextEditingController toController;
+  final bool readOnly;
+  final TimeOfDay defaultFrom;
+  final TimeOfDay defaultTo;
+
+  @override
+  State<_TimeRangeField> createState() => _TimeRangeFieldState();
+}
+
+class _TimeRangeFieldState extends State<_TimeRangeField> {
+  TimeOfDay _parseOrFallback(String raw, TimeOfDay fallback) {
+    final trimmed = raw.trim().toUpperCase();
+    final match =
+        RegExp(r'^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$').firstMatch(trimmed);
+    if (match != null) {
+      var h = int.tryParse(match.group(1) ?? '');
+      final m = int.tryParse(match.group(2) ?? '');
+      final period = match.group(3);
+      if (h != null && m != null && m >= 0 && m < 60) {
+        if (period == 'AM') {
+          if (h == 12) h = 0;
+          if (h >= 0 && h < 12) return TimeOfDay(hour: h, minute: m);
+        } else if (period == 'PM') {
+          if (h >= 1 && h < 12) h += 12;
+          if (h >= 12 && h < 24) return TimeOfDay(hour: h, minute: m);
+        } else if (h >= 0 && h < 24) {
+          return TimeOfDay(hour: h, minute: m);
+        }
+      }
+    }
+    return fallback;
+  }
+
+  String _formatTime(TimeOfDay time) {
+    final period = time.period == DayPeriod.am ? 'AM' : 'PM';
+    final h12 = time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod;
+    final h = h12.toString().padLeft(2, '0');
+    final m = time.minute.toString().padLeft(2, '0');
+    return '$h:$m $period';
+  }
+
+  Future<void> _pickTime(
+    TextEditingController controller,
+    TimeOfDay fallback,
+  ) async {
+    if (widget.readOnly) return;
+    final initial = _parseOrFallback(controller.text, fallback);
+    final result = await showDialog<Object>(
+      context: context,
+      builder: (_) => _EnterTimeDialog(initialTime: initial),
+    );
+    if (!mounted || result == null) return;
+
+    TimeOfDay? picked;
+    if (result is _SwitchToDialPicker) {
+      picked = await showTimePicker(
+        context: context,
+        initialTime: result.currentTime,
+        initialEntryMode: TimePickerEntryMode.dial,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false),
+          child: child ?? const SizedBox.shrink(),
+        ),
+      );
+    } else if (result is TimeOfDay) {
+      picked = result;
+    }
+
+    if (picked != null && mounted) {
+      setState(() => controller.text = _formatTime(picked!));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final posColors = context.posColors;
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          widget.title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: textTheme.bodySmall?.copyWith(
+            color: posColors.cardContent,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: AppSizes.spaceXs),
+        Wrap(
+          spacing: AppSizes.spaceXs,
+          runSpacing: AppSizes.spaceXs,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            _TimeBox(
+              controller: widget.fromController,
+              hint: 'From',
+              readOnly: widget.readOnly,
+              onTap: () => _pickTime(
+                widget.fromController,
+                widget.defaultFrom,
+              ),
+            ),
+            Text(
+              'to',
+              style: textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            _TimeBox(
+              controller: widget.toController,
+              hint: 'To',
+              readOnly: widget.readOnly,
+              onTap: () => _pickTime(
+                widget.toController,
+                widget.defaultTo,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _TimeBox extends StatelessWidget {
+  const _TimeBox({
+    required this.controller,
+    required this.hint,
+    required this.readOnly,
+    required this.onTap,
+  });
+
+  final TextEditingController controller;
+  final String hint;
+  final bool readOnly;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final posColors = context.posColors;
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final borderRadius = BorderRadius.circular(AppSizes.masterFieldRadius);
+
+    return Material(
+      color: readOnly
+          ? posColors.fieldReadOnlyBackground
+          : posColors.fieldBackground,
+      shape: RoundedRectangleBorder(
+        borderRadius: borderRadius,
+        side: BorderSide(
+          color: readOnly ? posColors.fieldBorder : posColors.accent,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: readOnly ? null : onTap,
+        borderRadius: borderRadius,
+        hoverColor: posColors.cardHoverBackground,
+        child: Container(
+          width: 86,
+          height: 32,
+          padding: const EdgeInsets.symmetric(horizontal: AppSizes.spaceSm),
+          alignment: Alignment.center,
+          child: ValueListenableBuilder<TextEditingValue>(
+            valueListenable: controller,
+            builder: (context, value, _) {
+              final hasValue = value.text.trim().isNotEmpty;
+              return Text(
+                hasValue ? value.text.trim() : hint,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.bodySmall?.copyWith(
+                  color: hasValue
+                      ? colorScheme.onSurface
+                      : colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Internal sentinel returned when the user taps the clock icon in [_EnterTimeDialog].
+class _SwitchToDialPicker {
+  const _SwitchToDialPicker(this.currentTime);
+
+  final TimeOfDay currentTime;
+}
+
+/// Custom themed `Enter time` dialog with guaranteed `Hour`, `Minute`, and `AM`/`PM` controls
+/// across both Web and Desktop, plus a clock icon button to switch to the dial picker.
+class _EnterTimeDialog extends StatefulWidget {
+  const _EnterTimeDialog({required this.initialTime});
+
+  final TimeOfDay initialTime;
+
+  @override
+  State<_EnterTimeDialog> createState() => _EnterTimeDialogState();
+}
+
+class _EnterTimeDialogState extends State<_EnterTimeDialog> {
+  late final TextEditingController _hourController;
+  late final TextEditingController _minuteController;
+  late DayPeriod _period;
+  String? _errorText;
+
+  @override
+  void initState() {
+    super.initState();
+    final h12 = widget.initialTime.hourOfPeriod == 0
+        ? 12
+        : widget.initialTime.hourOfPeriod;
+    _hourController =
+        TextEditingController(text: h12.toString().padLeft(2, '0'));
+    _minuteController = TextEditingController(
+      text: widget.initialTime.minute.toString().padLeft(2, '0'),
+    );
+    _period = widget.initialTime.period;
+  }
+
+  @override
+  void dispose() {
+    _hourController.dispose();
+    _minuteController.dispose();
+    super.dispose();
+  }
+
+  TimeOfDay _currentOrInitial() {
+    final hour = int.tryParse(_hourController.text.trim());
+    final minute = int.tryParse(_minuteController.text.trim());
+    if (hour == null ||
+        hour < 1 ||
+        hour > 12 ||
+        minute == null ||
+        minute < 0 ||
+        minute > 59) {
+      return widget.initialTime;
+    }
+    var hour24 = hour % 12;
+    if (_period == DayPeriod.pm) {
+      hour24 += 12;
+    }
+    return TimeOfDay(hour: hour24, minute: minute);
+  }
+
+  void _openDialPicker() {
+    Navigator.of(context).pop(_SwitchToDialPicker(_currentOrInitial()));
+  }
+
+  void _submit() {
+    final hour = int.tryParse(_hourController.text.trim());
+    final minute = int.tryParse(_minuteController.text.trim());
+    if (hour == null ||
+        hour < 1 ||
+        hour > 12 ||
+        minute == null ||
+        minute < 0 ||
+        minute > 59) {
+      setState(() => _errorText = 'Enter hour (1-12) and minute (00-59)');
+      return;
+    }
+
+    var hour24 = hour % 12;
+    if (_period == DayPeriod.pm) {
+      hour24 += 12;
+    }
+    Navigator.of(context).pop(TimeOfDay(hour: hour24, minute: minute));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final posColors = context.posColors;
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Dialog(
+      backgroundColor: colorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSizes.masterCardRadius * 1.5),
+        side: BorderSide(color: posColors.cardBorder),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 360),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSizes.spaceXl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Enter time',
+                style: textTheme.labelLarge?.copyWith(
+                  color: posColors.cardContent,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: AppSizes.spaceLg),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: _TimeNumberInput(
+                      controller: _hourController,
+                      caption: 'Hour',
+                      autofocus: true,
+                      onSubmitted: (_) => _submit(),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSizes.spaceSm,
+                      vertical: 14,
+                    ),
+                    child: Text(
+                      ':',
+                      style: textTheme.displaySmall?.copyWith(
+                        color: posColors.cardContent,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: _TimeNumberInput(
+                      controller: _minuteController,
+                      caption: 'Minute',
+                      onSubmitted: (_) => _submit(),
+                    ),
+                  ),
+                  const SizedBox(width: AppSizes.spaceMd),
+                  _PeriodToggle(
+                    period: _period,
+                    onChanged: (next) => setState(() => _period = next),
+                  ),
+                ],
+              ),
+              if (_errorText != null) ...[
+                const SizedBox(height: AppSizes.spaceSm),
+                Text(
+                  _errorText!,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colorScheme.error,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+              const SizedBox(height: AppSizes.spaceXl),
+              Row(
+                children: [
+                  IconButton(
+                    tooltip: 'Switch to clock picker',
+                    onPressed: _openDialPicker,
+                    icon: Icon(
+                      Icons.schedule_outlined,
+                      color: posColors.cardContent,
+                    ),
+                  ),
+                  const Spacer(),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('Cancel'),
+                  ),
+                  const SizedBox(width: AppSizes.spaceSm),
+                  FilledButton(
+                    onPressed: _submit,
+                    child: const Text('OK'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TimeNumberInput extends StatelessWidget {
+  const _TimeNumberInput({
+    required this.controller,
+    required this.caption,
+    required this.onSubmitted,
+    this.autofocus = false,
+  });
+
+  final TextEditingController controller;
+  final String caption;
+  final ValueChanged<String> onSubmitted;
+  final bool autofocus;
+
+  @override
+  Widget build(BuildContext context) {
+    final posColors = context.posColors;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          height: 76,
+          child: TextField(
+            controller: controller,
+            autofocus: autofocus,
+            textAlign: TextAlign.center,
+            textAlignVertical: TextAlignVertical.center,
+            keyboardType: TextInputType.number,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(2),
+            ],
+            onSubmitted: onSubmitted,
+            style: textTheme.displaySmall?.copyWith(
+              color: posColors.cardContent,
+              fontWeight: FontWeight.w600,
+            ),
+            decoration: InputDecoration(
+              filled: true,
+              fillColor: posColors.softBlueBar.withValues(alpha: 0.55),
+              contentPadding: EdgeInsets.zero,
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppSizes.radiusCard),
+                borderSide: BorderSide(color: posColors.fieldBorder),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppSizes.radiusCard),
+                borderSide: BorderSide(color: posColors.accent, width: 2),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSizes.spaceXs),
+        Text(
+          caption,
+          style: textTheme.bodySmall?.copyWith(
+            color: posColors.cardContent,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PeriodToggle extends StatelessWidget {
+  const _PeriodToggle({
+    required this.period,
+    required this.onChanged,
+  });
+
+  final DayPeriod period;
+  final ValueChanged<DayPeriod> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final posColors = context.posColors;
+
+    return Container(
+      width: 58,
+      height: 76,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppSizes.radiusCard),
+        border: Border.all(color: posColors.fieldBorder),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          Expanded(
+            child: _PeriodOption(
+              label: 'AM',
+              selected: period == DayPeriod.am,
+              onTap: () => onChanged(DayPeriod.am),
+            ),
+          ),
+          Divider(height: 1, color: posColors.fieldBorder),
+          Expanded(
+            child: _PeriodOption(
+              label: 'PM',
+              selected: period == DayPeriod.pm,
+              onTap: () => onChanged(DayPeriod.pm),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PeriodOption extends StatelessWidget {
+  const _PeriodOption({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final posColors = context.posColors;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Material(
+      color: selected ? posColors.accent : posColors.fieldBackground,
+      child: InkWell(
+        onTap: onTap,
+        child: Center(
+          child: Text(
+            label,
+            style: textTheme.bodySmall?.copyWith(
+              color: selected ? posColors.onHeader : posColors.cardContent,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

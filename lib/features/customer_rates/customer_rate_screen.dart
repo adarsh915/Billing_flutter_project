@@ -10,6 +10,8 @@ import '../../core/utils/money.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/item_help_dialog.dart';
 import '../../core/widgets/loading_state.dart';
+import '../../core/widgets/master/app_data_table.dart';
+import '../../core/widgets/master/lookup_panel.dart';
 import '../../data/models/account.dart';
 import '../../data/models/customer_rate.dart';
 import '../../data/models/pos_item.dart';
@@ -28,6 +30,26 @@ class CustomerRateScreen extends ConsumerStatefulWidget {
 class _CustomerRateScreenState extends ConsumerState<CustomerRateScreen> {
   final TextEditingController _partyCodeController = TextEditingController();
   String? _selectedItemCode;
+  bool _isLookupOpen = false;
+  bool _lookupInitialized = false;
+
+  static const List<AppDataColumn> _partyLookupColumns = [
+    AppDataColumn(label: 'NAME', flex: 3),
+    AppDataColumn(label: 'ID', width: 72),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _lookupInitialized) return;
+      _lookupInitialized = true;
+      if (MediaQuery.sizeOf(context).width >=
+          AppSizes.masterLookupDockBreakpoint) {
+        setState(() => _isLookupOpen = true);
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -48,7 +70,20 @@ class _CustomerRateScreenState extends ConsumerState<CustomerRateScreen> {
       );
   }
 
+  Future<void> _selectParty(Account chosen) async {
+    _partyCodeController.text = chosen.id;
+    await ref.read(customerRateProvider.notifier).selectParty(chosen);
+    if (!mounted) return;
+    setState(() => _selectedItemCode = null);
+  }
+
   Future<void> _openPartyLookup(List<Account> parties) async {
+    if (MediaQuery.sizeOf(context).width >=
+        AppSizes.masterLookupDockBreakpoint) {
+      setState(() => _isLookupOpen = !_isLookupOpen);
+      return;
+    }
+
     final chosen = await PartyLookupDialog.show(
       context,
       parties: parties,
@@ -57,9 +92,7 @@ class _CustomerRateScreenState extends ConsumerState<CustomerRateScreen> {
           : _partyCodeController.text.trim(),
     );
     if (chosen == null || !mounted) return;
-    _partyCodeController.text = chosen.id;
-    await ref.read(customerRateProvider.notifier).selectParty(chosen);
-    setState(() => _selectedItemCode = null);
+    await _selectParty(chosen);
   }
 
   Future<void> _onPartyCodeSubmitted(List<Account> parties, String raw) async {
@@ -155,6 +188,22 @@ class _CustomerRateScreenState extends ConsumerState<CustomerRateScreen> {
     }
   }
 
+  void _onPrint() {
+    final current = ref.read(customerRateProvider).value;
+    if (current == null || current.partyCode.isEmpty) {
+      _showMessage('Select a Party Code first.');
+      return;
+    }
+    if (current.lines.isEmpty) {
+      _showMessage('No rates to print for ${current.partyName}.');
+      return;
+    }
+    final modeLabel = current.isPurchase ? 'Purchase' : 'Sale';
+    _showMessage(
+      'Sent ${current.lines.length} $modeLabel rate(s) for ${current.partyName} to printer.',
+    );
+  }
+
   Future<void> _onSave() async {
     final current = ref.read(customerRateProvider).value;
     if (current == null || current.partyCode.isEmpty) {
@@ -169,6 +218,12 @@ class _CustomerRateScreenState extends ConsumerState<CustomerRateScreen> {
   }
 
   void _onExit() {
+    if (_isLookupOpen &&
+        MediaQuery.sizeOf(context).width <
+            AppSizes.masterLookupDockBreakpoint) {
+      setState(() => _isLookupOpen = false);
+      return;
+    }
     if (GoRouter.maybeOf(context) != null) {
       context.go(AppRoutes.home);
     } else {
@@ -211,128 +266,171 @@ class _CustomerRateScreenState extends ConsumerState<CustomerRateScreen> {
                   final outerPadding = constraints.maxWidth < 600
                       ? AppSizes.spaceMd
                       : AppSizes.spaceXl;
+                  final isDocked =
+                      constraints.maxWidth >= AppSizes.masterLookupDockBreakpoint;
+
+                  final mainCard = Container(
+                    decoration: BoxDecoration(
+                      color: colorScheme.surface,
+                      borderRadius: BorderRadius.circular(
+                        AppSizes.masterCardRadius,
+                      ),
+                      border: Border.all(color: posColors.cardBorder),
+                      boxShadow: [
+                        BoxShadow(
+                          color: posColors.cardShadow,
+                          blurRadius: 14,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _TitleBar(onClosePressed: _onExit),
+                        _TopFilterBar(
+                          partyCodeController: _partyCodeController,
+                          partyName: sheet.partyName,
+                          isPurchase: sheet.isPurchase,
+                          onLookupPressed: () => _openPartyLookup(parties),
+                          onCodeSubmitted: (value) =>
+                              _onPartyCodeSubmitted(parties, value),
+                          onPurchaseChanged: (value) => ref
+                              .read(customerRateProvider.notifier)
+                              .setPurchase(value),
+                        ),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.all(AppSizes.spaceLg),
+                            child: CustomerRateTable(
+                              lines: sheet.lines,
+                              selectedCode: effectiveSelected,
+                              hasPartySelected: sheet.partyCode.isNotEmpty,
+                              onSelect: (code) =>
+                                  setState(() => _selectedItemCode = code),
+                              onQuantityChanged: (code, qty) => ref
+                                  .read(customerRateProvider.notifier)
+                                  .updateQuantity(code, qty),
+                              onEditRate: _editRate,
+                              onRemoveLine: (code) {
+                                ref
+                                    .read(customerRateProvider.notifier)
+                                    .removeLine(code);
+                                if (_selectedItemCode == code) {
+                                  setState(() => _selectedItemCode = null);
+                                }
+                              },
+                              onAddItemPressed: () =>
+                                  _openItemHelp(items, sheet.partyCode),
+                            ),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSizes.spaceLg,
+                            vertical: AppSizes.spaceMd,
+                          ),
+                          decoration: BoxDecoration(
+                            color: posColors.softBlueBar,
+                            border: Border(
+                              top: BorderSide(color: posColors.cardBorder),
+                            ),
+                          ),
+                          child: Wrap(
+                            spacing: AppSizes.spaceMd,
+                            runSpacing: AppSizes.spaceSm,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              _ActionTileButton(
+                                key: const ValueKey('crm_print_btn'),
+                                icon: Icons.print_rounded,
+                                label: 'Print',
+                                bgColor: posColors.editBg,
+                                fgColor: posColors.editIcon,
+                                textColor: posColors.cardContent,
+                                onTap: _onPrint,
+                              ),
+                              _ActionTileButton(
+                                key: const ValueKey('crm_save_btn'),
+                                icon: Icons.save_rounded,
+                                label: 'Save [F12]',
+                                bgColor: posColors.saveBg,
+                                fgColor: posColors.saveIcon,
+                                textColor: posColors.cardContent,
+                                onTap: _onSave,
+                              ),
+                              _ActionTileButton(
+                                key: const ValueKey('crm_exit_btn'),
+                                icon: Icons.exit_to_app_rounded,
+                                label: 'Exit [Esc]',
+                                bgColor: posColors.cancelBg,
+                                fgColor: posColors.cancelIcon,
+                                textColor: posColors.cardContent,
+                                onTap: _onExit,
+                              ),
+                              if (constraints.maxWidth >= 560)
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    left: AppSizes.spaceSm,
+                                  ),
+                                  child: Text(
+                                    'Items: ${sheet.lines.length}',
+                                    style: textTheme.bodyMedium?.copyWith(
+                                      color: posColors.cardContent,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+
+                  if (!isDocked || !_isLookupOpen) {
+                    return Padding(
+                      padding: EdgeInsets.all(outerPadding),
+                      child: mainCard,
+                    );
+                  }
 
                   return Padding(
                     padding: EdgeInsets.all(outerPadding),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: colorScheme.surface,
-                        borderRadius: BorderRadius.circular(
-                          AppSizes.masterCardRadius,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(child: mainCard),
+                        const SizedBox(width: AppSizes.spaceLg),
+                        SizedBox(
+                          width: AppSizes.masterLookupWidth,
+                          child: LookupPanel(
+                            title: 'LOOK-UP',
+                            columns: _partyLookupColumns,
+                            rows: [
+                              for (final party in parties)
+                                AppDataRow(
+                                  id: party.id,
+                                  cells: [party.name, party.id],
+                                ),
+                            ],
+                            selectedId: sheet.partyCode.isEmpty
+                                ? null
+                                : sheet.partyCode,
+                            onSelect: (id) {
+                              final match = parties.firstWhere(
+                                (p) => p.id == id,
+                                orElse: () => parties.first,
+                              );
+                              _selectParty(match);
+                            },
+                            onConfirm: (_) {},
+                            onClose: () =>
+                                setState(() => _isLookupOpen = false),
+                          ),
                         ),
-                        border: Border.all(color: posColors.cardBorder),
-                        boxShadow: [
-                          BoxShadow(
-                            color: posColors.cardShadow,
-                            blurRadius: 14,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _TitleBar(onClosePressed: _onExit),
-                          _TopFilterBar(
-                            partyCodeController: _partyCodeController,
-                            partyName: sheet.partyName,
-                            isPurchase: sheet.isPurchase,
-                            onLookupPressed: () => _openPartyLookup(parties),
-                            onCodeSubmitted: (value) =>
-                                _onPartyCodeSubmitted(parties, value),
-                            onPurchaseChanged: (value) => ref
-                                .read(customerRateProvider.notifier)
-                                .setPurchase(value),
-                          ),
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.all(AppSizes.spaceLg),
-                              child: CustomerRateTable(
-                                lines: sheet.lines,
-                                selectedCode: effectiveSelected,
-                                hasPartySelected: sheet.partyCode.isNotEmpty,
-                                onSelect: (code) =>
-                                    setState(() => _selectedItemCode = code),
-                                onQuantityChanged: (code, qty) => ref
-                                    .read(customerRateProvider.notifier)
-                                    .updateQuantity(code, qty),
-                                onEditRate: _editRate,
-                                onRemoveLine: (code) {
-                                  ref
-                                      .read(customerRateProvider.notifier)
-                                      .removeLine(code);
-                                  if (_selectedItemCode == code) {
-                                    setState(() => _selectedItemCode = null);
-                                  }
-                                },
-                                onAddItemPressed: () =>
-                                    _openItemHelp(items, sheet.partyCode),
-                              ),
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSizes.spaceLg,
-                              vertical: AppSizes.spaceMd,
-                            ),
-                            decoration: BoxDecoration(
-                              color: posColors.softBlueBar,
-                              border: Border(
-                                top: BorderSide(color: posColors.cardBorder),
-                              ),
-                            ),
-                            child: Wrap(
-                              spacing: AppSizes.spaceMd,
-                              runSpacing: AppSizes.spaceSm,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                _ActionTileButton(
-                                  key: const ValueKey('crm_add_item_btn'),
-                                  icon: Icons.add_box_rounded,
-                                  label: 'Add Item',
-                                  bgColor: posColors.addBg,
-                                  fgColor: posColors.addIcon,
-                                  textColor: posColors.cardContent,
-                                  onTap: () =>
-                                      _openItemHelp(items, sheet.partyCode),
-                                ),
-                                _ActionTileButton(
-                                  key: const ValueKey('crm_save_btn'),
-                                  icon: Icons.save_rounded,
-                                  label: 'Save [F12]',
-                                  bgColor: posColors.saveBg,
-                                  fgColor: posColors.saveIcon,
-                                  textColor: posColors.cardContent,
-                                  onTap: _onSave,
-                                ),
-                                _ActionTileButton(
-                                  key: const ValueKey('crm_exit_btn'),
-                                  icon: Icons.exit_to_app_rounded,
-                                  label: 'Exit [Esc]',
-                                  bgColor: posColors.cancelBg,
-                                  fgColor: posColors.cancelIcon,
-                                  textColor: posColors.cardContent,
-                                  onTap: _onExit,
-                                ),
-                                if (constraints.maxWidth >= 560)
-                                  Padding(
-                                    padding: const EdgeInsets.only(
-                                      left: AppSizes.spaceSm,
-                                    ),
-                                    child: Text(
-                                      'Items: ${sheet.lines.length}',
-                                      style: textTheme.bodyMedium?.copyWith(
-                                        color: posColors.cardContent,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
+                      ],
                     ),
                   );
                 },

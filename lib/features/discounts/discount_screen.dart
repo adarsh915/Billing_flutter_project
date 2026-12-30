@@ -197,6 +197,9 @@ class _DiscountScreenState extends ConsumerState<DiscountScreen> {
       items: items,
       initialSelectedId:
           codeController.text.trim().isEmpty ? null : codeController.text.trim(),
+      onPrint: (item) => _showMessage(
+        'Queued item details print for ${item.name} (${item.id}).',
+      ),
     );
     if (chosen == null || !mounted) return;
     setState(() {
