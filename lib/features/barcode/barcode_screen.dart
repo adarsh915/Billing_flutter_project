@@ -261,12 +261,12 @@ class _BarcodeScreenState extends ConsumerState<BarcodeScreen> {
               actions: [
                 _BarcodeActionButton(
                   icon: Icons.print_rounded,
-                  label: 'Print\nBarcode',
+                  label: 'Print Barcode on\nBarcode Printer',
                   onPressed: () => _onPrintBarcode(receiptPrinter: false),
                 ),
                 _BarcodeActionButton(
                   icon: Icons.qr_code_2_rounded,
-                  label: 'Generate\nBarcode',
+                  label: 'Generate Barcode on\nBarcode Printer',
                   onPressed: _onGenerateBarcode,
                 ),
                 _BarcodeActionButton(
@@ -276,7 +276,7 @@ class _BarcodeScreenState extends ConsumerState<BarcodeScreen> {
                 ),
                 _BarcodeActionButton(
                   icon: Icons.auto_awesome_motion_rounded,
-                  label: 'Generate All\nBarcodes',
+                  label: 'Generate All Barcode\non Barcode Printer',
                   onPressed: () => _onGenerateAllBarcodes(items),
                 ),
               ],
@@ -353,7 +353,7 @@ class _BarcodeActionButton extends StatelessWidget {
                   child: Text(
                     label,
                     textAlign: TextAlign.center,
-                    maxLines: 2,
+                    maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: posColors.cardContent,

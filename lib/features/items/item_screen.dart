@@ -45,13 +45,20 @@ class _ItemScreenState extends ConsumerState<ItemScreen> {
       TextEditingController();
   final TextEditingController _purchaseRateController = TextEditingController();
   final TextEditingController _openingStockController = TextEditingController();
-  final TextEditingController _morningTimeController = TextEditingController();
+  final TextEditingController _morningTimeFromController =
+      TextEditingController();
+  final TextEditingController _morningTimeToController =
+      TextEditingController();
+  final TextEditingController _eveningTimeFromController =
+      TextEditingController();
+  final TextEditingController _eveningTimeToController =
+      TextEditingController();
   final TextEditingController _closingStockController = TextEditingController();
   final TextEditingController _leastQtyController = TextEditingController();
   final TextEditingController _reorderLevelController = TextEditingController();
   final TextEditingController _nextReorderLevelController =
       TextEditingController();
-  final TextEditingController _cessController = TextEditingController();
+  final TextEditingController _onlineRateController = TextEditingController();
   final TextEditingController _hsnController = TextEditingController();
   final TextEditingController _parentItemController = TextEditingController();
   final TextEditingController _displayLocationController =
@@ -117,12 +124,15 @@ class _ItemScreenState extends ConsumerState<ItemScreen> {
     _happyHourRateController.dispose();
     _purchaseRateController.dispose();
     _openingStockController.dispose();
-    _morningTimeController.dispose();
+    _morningTimeFromController.dispose();
+    _morningTimeToController.dispose();
+    _eveningTimeFromController.dispose();
+    _eveningTimeToController.dispose();
     _closingStockController.dispose();
     _leastQtyController.dispose();
     _reorderLevelController.dispose();
     _nextReorderLevelController.dispose();
-    _cessController.dispose();
+    _onlineRateController.dispose();
     _hsnController.dispose();
     _parentItemController.dispose();
     _displayLocationController.dispose();
@@ -171,14 +181,17 @@ class _ItemScreenState extends ConsumerState<ItemScreen> {
     _purchaseRateController.text =
         Money.toInputString(record.purchaseRatePaise);
     _openingStockController.text = record.openingStock;
-    _morningTimeController.text = record.morningTime;
+    _morningTimeFromController.text = record.morningTimeFrom;
+    _morningTimeToController.text = record.morningTimeTo;
+    _eveningTimeFromController.text = record.eveningTimeFrom;
+    _eveningTimeToController.text = record.eveningTimeTo;
     _closingStockController.text = record.closingStock;
     _leastQtyController.text = record.leastQuantity;
     _reorderLevelController.text = record.reorderLevel;
     _nextReorderLevelController.text = record.nextReorderLevel;
     _gstPercent = record.gstPercent;
     _taxType = record.taxType;
-    _cessController.text = record.cessPercent.toString();
+    _onlineRateController.text = Money.toInputString(record.onlineRatePaise);
     _displayOnScreen = record.displayOnScreen;
     _colorValue = record.colorValue;
     _isInventoryItem = record.isInventoryItem;
@@ -216,14 +229,17 @@ class _ItemScreenState extends ConsumerState<ItemScreen> {
     _happyHourRateController.clear();
     _purchaseRateController.text = '0';
     _openingStockController.text = '0';
-    _morningTimeController.clear();
+    _morningTimeFromController.clear();
+    _morningTimeToController.clear();
+    _eveningTimeFromController.clear();
+    _eveningTimeToController.clear();
     _closingStockController.text = '0';
     _leastQtyController.text = '1';
     _reorderLevelController.text = '0';
     _nextReorderLevelController.text = '0';
     _gstPercent = 5;
     _taxType = itemTaxTypesDummy.first;
-    _cessController.text = '0';
+    _onlineRateController.text = '0';
     _displayOnScreen = true;
     _colorValue = 0xFFFFFFFF;
     _isInventoryItem = false;
@@ -307,14 +323,18 @@ class _ItemScreenState extends ConsumerState<ItemScreen> {
       purchaseRatePaise:
           Money.parseRupeesToPaise(_purchaseRateController.text) ?? 0,
       openingStock: _openingStockController.text.trim(),
-      morningTime: _morningTimeController.text.trim(),
+      morningTimeFrom: _morningTimeFromController.text.trim(),
+      morningTimeTo: _morningTimeToController.text.trim(),
+      eveningTimeFrom: _eveningTimeFromController.text.trim(),
+      eveningTimeTo: _eveningTimeToController.text.trim(),
       closingStock: _closingStockController.text.trim(),
       leastQuantity: _leastQtyController.text.trim(),
       reorderLevel: _reorderLevelController.text.trim(),
       nextReorderLevel: _nextReorderLevelController.text.trim(),
       gstPercent: _gstPercent,
       taxType: _taxType,
-      cessPercent: int.tryParse(_cessController.text.trim()) ?? 0,
+      onlineRatePaise:
+          Money.parseRupeesToPaise(_onlineRateController.text) ?? 0,
       displayOnScreen: _displayOnScreen,
       colorValue: _colorValue,
       isInventoryItem: _isInventoryItem,
@@ -455,12 +475,15 @@ class _ItemScreenState extends ConsumerState<ItemScreen> {
                 happyHourRateController: _happyHourRateController,
                 purchaseRateController: _purchaseRateController,
                 openingStockController: _openingStockController,
-                morningTimeController: _morningTimeController,
+                morningTimeFromController: _morningTimeFromController,
+                morningTimeToController: _morningTimeToController,
+                eveningTimeFromController: _eveningTimeFromController,
+                eveningTimeToController: _eveningTimeToController,
                 closingStockController: _closingStockController,
                 leastQtyController: _leastQtyController,
                 reorderLevelController: _reorderLevelController,
                 nextReorderLevelController: _nextReorderLevelController,
-                cessController: _cessController,
+                onlineRateController: _onlineRateController,
                 hsnController: _hsnController,
                 parentItemController: _parentItemController,
                 displayLocationController: _displayLocationController,

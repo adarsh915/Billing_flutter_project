@@ -40,10 +40,8 @@ class _PartyLookupDialogState extends State<PartyLookupDialog> {
   String? _selectedId;
 
   static const List<AppDataColumn> _columns = [
-    AppDataColumn(label: 'Code', width: 76),
-    AppDataColumn(label: 'Party Name', flex: 3),
-    AppDataColumn(label: 'Group', flex: 2),
-    AppDataColumn(label: 'City', width: 120),
+    AppDataColumn(label: 'NAME', flex: 3),
+    AppDataColumn(label: 'ID', width: 76),
   ];
 
   @override
@@ -134,7 +132,7 @@ class _PartyLookupDialogState extends State<PartyLookupDialog> {
                     const SizedBox(width: AppSizes.spaceMd),
                     Expanded(
                       child: Text(
-                        'PARTY LOOK-UP',
+                        'LOOK-UP',
                         style: textTheme.titleSmall?.copyWith(
                           color: posColors.onHeader,
                           fontWeight: FontWeight.w700,
@@ -230,10 +228,8 @@ class _PartyLookupDialogState extends State<PartyLookupDialog> {
                       AppDataRow(
                         id: party.id,
                         cells: [
-                          party.id,
                           party.name,
-                          party.groupName,
-                          party.city,
+                          party.id,
                         ],
                       ),
                   ],

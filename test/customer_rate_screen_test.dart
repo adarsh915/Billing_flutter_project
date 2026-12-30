@@ -62,7 +62,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('F2 opens party lookup, loads rates, toggles Purchase, saves',
+  testWidgets('docked LOOK-UP shows NAME and ID, selects party, toggles Purchase, saves',
       (tester) async {
     const size = Size(1280, 720);
     tester.view.physicalSize = size;
@@ -75,11 +75,11 @@ void main() {
     await tester.pumpWidget(_buildTestApp(size: size));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey('crm_f2_button')));
-    await tester.pumpAndSettle();
+    expect(find.text('LOOK-UP'), findsOneWidget);
+    expect(find.text('NAME'), findsOneWidget);
+    expect(find.text('ID'), findsOneWidget);
 
-    expect(find.text('PARTY LOOK-UP'), findsOneWidget);
-    await tester.tap(find.text('Select'));
+    await tester.tap(find.text('1').first);
     await tester.pumpAndSettle();
 
     expect(find.text('HING JEERA PEANUTS'), findsOneWidget);

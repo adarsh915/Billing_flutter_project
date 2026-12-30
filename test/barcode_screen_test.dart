@@ -47,7 +47,7 @@ void main() {
     expect(find.text('HING JEERA PEANUTS'), findsOneWidget);
     expect(find.text('Add weight to barcode'), findsOneWidget);
 
-    await tester.tap(find.text('Generate\nBarcode'));
+    await tester.tap(find.text('Generate Barcode on\nBarcode Printer'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Generated barcode: 890'), findsOneWidget);
     expect(tester.takeException(), isNull);
