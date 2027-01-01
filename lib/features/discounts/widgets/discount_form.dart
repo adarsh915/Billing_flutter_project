@@ -10,6 +10,7 @@ import '../../../core/widgets/master/code_name_field.dart';
 import '../../../core/widgets/master/record_id_bar.dart';
 
 /// Pure presentation form body for Discount Master reusing `core/widgets/master`.
+/// Desktop pairs related fields onto fewer rows so everything fits on one screen without scrolling.
 class DiscountForm extends StatelessWidget {
   const DiscountForm({
     super.key,
@@ -85,176 +86,284 @@ class DiscountForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        RecordIdBar(
-          label: 'Discount Code',
-          controller: idController,
-          readOnly: idReadOnly,
-          onLookup: onLookupDiscount,
-        ),
-        const SizedBox(height: AppSizes.spaceLg),
-        AppTextField(
-          icon: Icons.discount_rounded,
-          label: 'Discount Name',
-          labelWidth: _labelWidth,
-          controller: nameController,
-          focusNode: nameFocusNode,
-          readOnly: readOnly,
-          required: true,
-          errorText: nameError,
-          onChanged: onNameChanged,
-        ),
-        const SizedBox(height: AppSizes.spaceMd),
-        // Bill Amount + Bill Discount %
-        _LabeledInlineRow(
-          icon: Icons.receipt_long_rounded,
-          label: 'Bill Amount',
-          labelWidth: _labelWidth,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = constraints.maxWidth >= 660;
+        final gap = wide ? AppSizes.spaceSm : AppSizes.spaceMd;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _CompactInput(
-              controller: billAmountController,
-              width: 112,
-              readOnly: readOnly,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: [_decimalFormatter],
+            RecordIdBar(
+              label: 'Discount Code',
+              controller: idController,
+              readOnly: idReadOnly,
+              onLookup: onLookupDiscount,
             ),
-            const _InlineCaption('Bill Discount'),
-            _CompactInput(
-              controller: billDiscountController,
-              width: 84,
+            SizedBox(height: gap),
+            AppTextField(
+              icon: Icons.discount_rounded,
+              label: 'Discount Name',
+              labelWidth: _labelWidth,
+              controller: nameController,
+              focusNode: nameFocusNode,
               readOnly: readOnly,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              required: true,
+              errorText: nameError,
+              onChanged: onNameChanged,
             ),
-            const _InlineCaption('%'),
+            SizedBox(height: gap),
+            // Bill Amount + Bill Discount % (+ Active on wide desktop)
+            _LabeledInlineRow(
+              icon: Icons.receipt_long_rounded,
+              label: 'Bill Amount',
+              labelWidth: _labelWidth,
+              children: [
+                _CompactInput(
+                  controller: billAmountController,
+                  width: 108,
+                  readOnly: readOnly,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [_decimalFormatter],
+                ),
+                const _InlineCaption('Bill Discount'),
+                _CompactInput(
+                  controller: billDiscountController,
+                  width: 74,
+                  readOnly: readOnly,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                ),
+                const _InlineCaption('%'),
+                if (wide) ...[
+                  const SizedBox(width: AppSizes.spaceLg),
+                  const _InlineCaption('Active :'),
+                  SizedBox(
+                    width: 78,
+                    height: 32,
+                    child: _MiniYesNoDropdown(
+                      value: isActive,
+                      readOnly: readOnly,
+                      onChanged: onActiveChanged,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            SizedBox(height: gap),
+            CodeNameField(
+              icon: Icons.inventory_2_rounded,
+              label: 'Item',
+              labelWidth: _labelWidth,
+              codeWidth: 112,
+              codeController: itemCodeController,
+              nameController: itemNameController,
+              readOnly: readOnly,
+              onCodeChanged: onItemCodeChanged,
+              onLookup: onLookupItem,
+            ),
+            SizedBox(height: gap),
+            // Buy Qty + on Rate + Disc.% + Disc. Rs.
+            _LabeledInlineRow(
+              icon: Icons.shopping_cart_rounded,
+              label: 'Buy Qty',
+              labelWidth: _labelWidth,
+              children: [
+                _CompactInput(
+                  controller: buyQtyController,
+                  width: 72,
+                  readOnly: readOnly,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                ),
+                const _InlineCaption('on Rate'),
+                _CompactInput(
+                  controller: onRateController,
+                  width: 88,
+                  readOnly: readOnly,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [_decimalFormatter],
+                ),
+                const _InlineCaption('Disc.%'),
+                _CompactInput(
+                  controller: buyDiscPercentController,
+                  width: 64,
+                  readOnly: readOnly,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                ),
+                const _InlineCaption('Disc. Rs.'),
+                _CompactInput(
+                  controller: discRsController,
+                  width: 88,
+                  readOnly: readOnly,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [_decimalFormatter],
+                ),
+              ],
+            ),
+            SizedBox(height: gap),
+            CodeNameField(
+              icon: Icons.local_offer_rounded,
+              label: 'Discounted Item',
+              labelWidth: _labelWidth,
+              codeWidth: 112,
+              codeController: discountedItemCodeController,
+              nameController: discountedItemNameController,
+              readOnly: readOnly,
+              onCodeChanged: onDiscountedItemCodeChanged,
+              onLookup: onLookupDiscountedItem,
+            ),
+            SizedBox(height: gap),
+            // Get Qty + on discount %
+            _LabeledInlineRow(
+              icon: Icons.card_giftcard_rounded,
+              label: 'Get Qty',
+              labelWidth: _labelWidth,
+              children: [
+                _CompactInput(
+                  controller: getQtyController,
+                  width: 72,
+                  readOnly: readOnly,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                ),
+                const _InlineCaption('on discount'),
+                _CompactInput(
+                  controller: getDiscountPercentController,
+                  width: 78,
+                  readOnly: readOnly,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                ),
+                const _InlineCaption('%'),
+              ],
+            ),
+            if (!wide) ...[
+              SizedBox(height: gap),
+              AppDropdownField<bool>(
+                icon: Icons.toggle_on_rounded,
+                label: 'Active',
+                labelWidth: _labelWidth,
+                value: isActive,
+                items: _yesNoOptions,
+                labelBuilder: _yesNoLabel,
+                readOnly: readOnly,
+                onChanged: onActiveChanged,
+              ),
+            ],
+            SizedBox(height: gap),
+            if (wide)
+              Row(
+                children: [
+                  Expanded(
+                    child: AppDateField(
+                      icon: Icons.event_available_rounded,
+                      label: 'Active date from',
+                      labelWidth: _labelWidth,
+                      fieldWidth: double.infinity,
+                      value: activeFrom,
+                      readOnly: readOnly,
+                      onChanged: onActiveFromChanged,
+                    ),
+                  ),
+                  const SizedBox(width: AppSizes.spaceLg),
+                  Expanded(
+                    child: AppDateField(
+                      icon: Icons.event_busy_rounded,
+                      label: 'Active date to',
+                      labelWidth: 140,
+                      fieldWidth: double.infinity,
+                      value: activeTo,
+                      readOnly: readOnly,
+                      onChanged: onActiveToChanged,
+                    ),
+                  ),
+                ],
+              )
+            else ...[
+              AppDateField(
+                icon: Icons.event_available_rounded,
+                label: 'Active date from',
+                labelWidth: _labelWidth,
+                fieldWidth: 180,
+                value: activeFrom,
+                readOnly: readOnly,
+                onChanged: onActiveFromChanged,
+              ),
+              SizedBox(height: gap),
+              AppDateField(
+                icon: Icons.event_busy_rounded,
+                label: 'Active date to',
+                labelWidth: _labelWidth,
+                fieldWidth: 180,
+                value: activeTo,
+                readOnly: readOnly,
+                onChanged: onActiveToChanged,
+              ),
+            ],
           ],
-        ),
-        const SizedBox(height: AppSizes.spaceMd),
-        CodeNameField(
-          icon: Icons.inventory_2_rounded,
-          label: 'Item',
-          labelWidth: _labelWidth,
-          codeWidth: 112,
-          codeController: itemCodeController,
-          nameController: itemNameController,
-          readOnly: readOnly,
-          onCodeChanged: onItemCodeChanged,
-          onLookup: onLookupItem,
-        ),
-        const SizedBox(height: AppSizes.spaceMd),
-        // Buy Qty + on Rate + Disc.% + Disc. Rs.
-        _LabeledInlineRow(
-          icon: Icons.shopping_cart_rounded,
-          label: 'Buy Qty',
-          labelWidth: _labelWidth,
-          children: [
-            _CompactInput(
-              controller: buyQtyController,
-              width: 78,
-              readOnly: readOnly,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            ),
-            const _InlineCaption('on Rate'),
-            _CompactInput(
-              controller: onRateController,
-              width: 92,
-              readOnly: readOnly,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: [_decimalFormatter],
-            ),
-            const _InlineCaption('Disc.%'),
-            _CompactInput(
-              controller: buyDiscPercentController,
-              width: 68,
-              readOnly: readOnly,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            ),
-            const _InlineCaption('Disc. Rs.'),
-            _CompactInput(
-              controller: discRsController,
-              width: 92,
-              readOnly: readOnly,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: [_decimalFormatter],
-            ),
+        );
+      },
+    );
+  }
+}
+
+class _MiniYesNoDropdown extends StatelessWidget {
+  const _MiniYesNoDropdown({
+    required this.value,
+    required this.readOnly,
+    required this.onChanged,
+  });
+
+  final bool value;
+  final bool readOnly;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final posColors = context.posColors;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSizes.spaceSm),
+      decoration: BoxDecoration(
+        color: readOnly
+            ? posColors.fieldReadOnlyBackground
+            : posColors.fieldBackground,
+        borderRadius: BorderRadius.circular(AppSizes.masterFieldRadius),
+        border: Border.all(color: posColors.fieldBorder),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<bool>(
+          value: value,
+          isExpanded: true,
+          isDense: true,
+          dropdownColor: colorScheme.surface,
+          icon: Icon(
+            Icons.keyboard_arrow_down_rounded,
+            size: 16,
+            color:
+                readOnly ? colorScheme.onSurfaceVariant : posColors.cardContent,
+          ),
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurface,
+                fontWeight: FontWeight.w700,
+              ),
+          items: const [
+            DropdownMenuItem(value: true, child: Text('Y')),
+            DropdownMenuItem(value: false, child: Text('N')),
           ],
+          onChanged: readOnly
+              ? null
+              : (next) {
+                  if (next != null) onChanged(next);
+                },
         ),
-        const SizedBox(height: AppSizes.spaceMd),
-        CodeNameField(
-          icon: Icons.local_offer_rounded,
-          label: 'Discounted Item',
-          labelWidth: _labelWidth,
-          codeWidth: 112,
-          codeController: discountedItemCodeController,
-          nameController: discountedItemNameController,
-          readOnly: readOnly,
-          onCodeChanged: onDiscountedItemCodeChanged,
-          onLookup: onLookupDiscountedItem,
-        ),
-        const SizedBox(height: AppSizes.spaceMd),
-        // Get Qty + on discount %
-        _LabeledInlineRow(
-          icon: Icons.card_giftcard_rounded,
-          label: 'Get Qty',
-          labelWidth: _labelWidth,
-          children: [
-            _CompactInput(
-              controller: getQtyController,
-              width: 78,
-              readOnly: readOnly,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            ),
-            const _InlineCaption('on discount'),
-            _CompactInput(
-              controller: getDiscountPercentController,
-              width: 84,
-              readOnly: readOnly,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            ),
-            const _InlineCaption('%'),
-          ],
-        ),
-        const SizedBox(height: AppSizes.spaceMd),
-        AppDropdownField<bool>(
-          icon: Icons.toggle_on_rounded,
-          label: 'Active',
-          labelWidth: _labelWidth,
-          value: isActive,
-          items: _yesNoOptions,
-          labelBuilder: _yesNoLabel,
-          readOnly: readOnly,
-          onChanged: onActiveChanged,
-        ),
-        const SizedBox(height: AppSizes.spaceMd),
-        AppDateField(
-          icon: Icons.event_available_rounded,
-          label: 'Active date from',
-          labelWidth: _labelWidth,
-          fieldWidth: 180,
-          value: activeFrom,
-          readOnly: readOnly,
-          onChanged: onActiveFromChanged,
-        ),
-        const SizedBox(height: AppSizes.spaceMd),
-        AppDateField(
-          icon: Icons.event_busy_rounded,
-          label: 'Active date to',
-          labelWidth: _labelWidth,
-          fieldWidth: 180,
-          value: activeTo,
-          readOnly: readOnly,
-          onChanged: onActiveToChanged,
-        ),
-      ],
+      ),
     );
   }
 }
@@ -307,8 +416,8 @@ class _LabeledInlineRow extends StatelessWidget {
         const SizedBox(width: AppSizes.spaceMd),
         Expanded(
           child: Wrap(
-            spacing: AppSizes.spaceMd,
-            runSpacing: AppSizes.spaceSm,
+            spacing: AppSizes.spaceSm,
+            runSpacing: AppSizes.spaceXs,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: children,
           ),
@@ -358,7 +467,7 @@ class _CompactInput extends StatelessWidget {
 
     return SizedBox(
       width: width,
-      height: AppSizes.masterFieldHeight,
+      height: 32,
       child: TextField(
         controller: controller,
         readOnly: readOnly,
@@ -377,8 +486,8 @@ class _CompactInput extends StatelessWidget {
               ? posColors.fieldReadOnlyBackground
               : posColors.fieldBackground,
           contentPadding: const EdgeInsets.symmetric(
-            horizontal: AppSizes.spaceMd,
-            vertical: 10,
+            horizontal: AppSizes.spaceSm,
+            vertical: 7,
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppSizes.masterFieldRadius),

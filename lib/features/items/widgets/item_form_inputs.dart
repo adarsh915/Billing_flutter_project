@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_sizes.dart';
 
-/// Compact themed row used across the dense Item Master form.
+/// Compact themed row used across the Item Master form with aligned labels and inputs.
 class ItemFieldRow extends StatelessWidget {
   const ItemFieldRow({
     super.key,
@@ -12,12 +12,14 @@ class ItemFieldRow extends StatelessWidget {
     required this.child,
     this.labelWidth = 148,
     this.required = false,
+    this.compact = false,
   });
 
   final String label;
   final Widget child;
   final double labelWidth;
   final bool required;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -33,26 +35,30 @@ class ItemFieldRow extends StatelessWidget {
             required ? '$label * :' : (label.endsWith('?') ? label : '$label :'),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: textTheme.bodyMedium?.copyWith(
+            style: (compact ? textTheme.bodySmall : textTheme.bodyMedium)
+                ?.copyWith(
               color: posColors.cardContent,
               fontWeight: FontWeight.w700,
+              height: 1.15,
             ),
           ),
         ),
-        const SizedBox(width: AppSizes.spaceSm),
+        SizedBox(width: compact ? AppSizes.spaceXs : AppSizes.spaceSm),
         Expanded(child: child),
       ],
     );
   }
 }
 
-/// Compact bordered input box matching `AppTextField` theme tokens.
-class ItemTextBox extends StatelessWidget {
+/// Real container-bordered input box ensuring exact height parity with [ItemDropdownBox]
+/// and dead-center vertical text alignment across both Flutter Web and Desktop.
+class ItemTextBox extends StatefulWidget {
   const ItemTextBox({
     super.key,
     required this.controller,
     required this.readOnly,
     this.width,
+    this.height = 36,
     this.errorText,
     this.focusNode,
     this.hintText,
@@ -65,6 +71,7 @@ class ItemTextBox extends StatelessWidget {
   final TextEditingController controller;
   final bool readOnly;
   final double? width;
+  final double height;
   final String? errorText;
   final FocusNode? focusNode;
   final String? hintText;
@@ -74,69 +81,138 @@ class ItemTextBox extends StatelessWidget {
   final ValueChanged<String>? onChanged;
 
   @override
+  State<ItemTextBox> createState() => _ItemTextBoxState();
+}
+
+class _ItemTextBoxState extends State<ItemTextBox> {
+  FocusNode? _internalFocusNode;
+  bool _hasFocus = false;
+
+  FocusNode get _effectiveFocusNode =>
+      widget.focusNode ?? (_internalFocusNode ??= FocusNode());
+
+  @override
+  void initState() {
+    super.initState();
+    _effectiveFocusNode.addListener(_onFocusChange);
+  }
+
+  @override
+  void didUpdateWidget(covariant ItemTextBox oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.focusNode != widget.focusNode) {
+      oldWidget.focusNode?.removeListener(_onFocusChange);
+      _internalFocusNode?.removeListener(_onFocusChange);
+      _effectiveFocusNode.addListener(_onFocusChange);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.focusNode?.removeListener(_onFocusChange);
+    _internalFocusNode?.removeListener(_onFocusChange);
+    _internalFocusNode?.dispose();
+    super.dispose();
+  }
+
+  void _onFocusChange() {
+    if (mounted && _hasFocus != _effectiveFocusNode.hasFocus) {
+      setState(() => _hasFocus = _effectiveFocusNode.hasFocus);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final posColors = context.posColors;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final isCompact = widget.height <= 33;
+    final hasError = widget.errorText != null && widget.errorText!.isNotEmpty;
 
-    final field = TextField(
-      controller: controller,
-      focusNode: focusNode,
-      readOnly: readOnly,
-      textAlign: textAlign,
-      textAlignVertical: TextAlignVertical.center,
-      keyboardType: keyboardType,
-      inputFormatters: inputFormatters,
-      onChanged: onChanged,
-      style: textTheme.bodyMedium?.copyWith(
-        color: colorScheme.onSurface,
-        fontWeight: FontWeight.w600,
+    final borderColor = hasError
+        ? colorScheme.error
+        : (_hasFocus && !widget.readOnly
+            ? posColors.accent
+            : posColors.fieldBorder);
+    final borderWidth =
+        (hasError || (_hasFocus && !widget.readOnly)) ? 1.5 : 1.0;
+
+    final box = Container(
+      height: widget.height,
+      width: widget.width,
+      padding: EdgeInsets.symmetric(
+        horizontal: isCompact ? AppSizes.spaceSm : AppSizes.spaceMd,
       ),
-      decoration: InputDecoration(
-        isDense: true,
-        hintText: hintText,
-        errorText: errorText,
-        filled: true,
-        fillColor: readOnly
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: widget.readOnly
             ? posColors.fieldReadOnlyBackground
             : posColors.fieldBackground,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSizes.spaceMd,
-          vertical: 9,
+        borderRadius: BorderRadius.circular(AppSizes.masterFieldRadius),
+        border: Border.all(color: borderColor, width: borderWidth),
+      ),
+      child: TextField(
+        controller: widget.controller,
+        focusNode: _effectiveFocusNode,
+        readOnly: widget.readOnly,
+        textAlign: widget.textAlign,
+        textAlignVertical: TextAlignVertical.center,
+        keyboardType: widget.keyboardType,
+        inputFormatters: widget.inputFormatters,
+        onChanged: widget.onChanged,
+        style:
+            (isCompact ? textTheme.bodySmall : textTheme.bodyMedium)?.copyWith(
+          color: colorScheme.onSurface,
+          fontWeight: FontWeight.w600,
+          height: 1.15,
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSizes.masterFieldRadius),
-          borderSide: BorderSide(color: posColors.fieldBorder),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSizes.masterFieldRadius),
-          borderSide: BorderSide(
-            color: readOnly ? posColors.fieldBorder : posColors.accent,
-            width: readOnly ? 1 : 1.5,
+        decoration: InputDecoration(
+          isCollapsed: true,
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          errorBorder: InputBorder.none,
+          focusedErrorBorder: InputBorder.none,
+          hintText: widget.hintText,
+          hintStyle: (isCompact ? textTheme.bodySmall : textTheme.bodyMedium)
+              ?.copyWith(
+            color: colorScheme.onSurfaceVariant,
           ),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSizes.masterFieldRadius),
-          borderSide: BorderSide(color: colorScheme.error),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSizes.masterFieldRadius),
-          borderSide: BorderSide(color: colorScheme.error, width: 1.5),
         ),
       ),
     );
 
-    if (width != null) {
+    final wrapped = hasError
+        ? Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              box,
+              Padding(
+                padding: const EdgeInsets.only(top: 2, left: 4),
+                child: Text(
+                  widget.errorText!,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colorScheme.error,
+                    fontSize: 11,
+                  ),
+                ),
+              ),
+            ],
+          )
+        : box;
+
+    if (widget.width != null) {
       return Align(
         alignment: Alignment.centerLeft,
-        child: SizedBox(width: width, child: field),
+        child: wrapped,
       );
     }
-    return field;
+    return wrapped;
   }
 }
 
-/// Compact bordered dropdown matching `ItemTextBox` height and theme tokens.
+/// Bordered dropdown matching [ItemTextBox] height, padding, and theme tokens pixel-for-pixel.
 class ItemDropdownBox<T> extends StatelessWidget {
   const ItemDropdownBox({
     super.key,
@@ -146,6 +222,7 @@ class ItemDropdownBox<T> extends StatelessWidget {
     required this.onChanged,
     required this.readOnly,
     this.width,
+    this.height = 36,
   });
 
   final T value;
@@ -154,16 +231,21 @@ class ItemDropdownBox<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
   final bool readOnly;
   final double? width;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
     final posColors = context.posColors;
     final colorScheme = Theme.of(context).colorScheme;
     final safeValue = items.contains(value) ? value : items.first;
+    final isCompact = height <= 33;
 
     final box = Container(
-      height: 36,
-      padding: const EdgeInsets.symmetric(horizontal: AppSizes.spaceMd),
+      height: height,
+      padding: EdgeInsets.symmetric(
+        horizontal: isCompact ? AppSizes.spaceSm : AppSizes.spaceMd,
+      ),
+      alignment: Alignment.center,
       decoration: BoxDecoration(
         color: readOnly
             ? posColors.fieldReadOnlyBackground
@@ -179,15 +261,18 @@ class ItemDropdownBox<T> extends StatelessWidget {
           dropdownColor: colorScheme.surface,
           icon: Icon(
             Icons.keyboard_arrow_down_rounded,
-            size: 18,
+            size: isCompact ? 16 : 18,
             color: readOnly
                 ? colorScheme.onSurfaceVariant
                 : posColors.cardContent,
           ),
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurface,
-                fontWeight: FontWeight.w600,
-              ),
+          style: (isCompact
+                  ? Theme.of(context).textTheme.bodySmall
+                  : Theme.of(context).textTheme.bodyMedium)
+              ?.copyWith(
+            color: colorScheme.onSurface,
+            fontWeight: FontWeight.w600,
+          ),
           items: [
             for (final item in items)
               DropdownMenuItem<T>(
@@ -220,20 +305,28 @@ class ItemDropdownBox<T> extends StatelessWidget {
 
 /// Preview box for item picture filename.
 class ItemPicturePreview extends StatelessWidget {
-  const ItemPicturePreview({super.key, required this.picturePath});
+  const ItemPicturePreview({
+    super.key,
+    required this.picturePath,
+    this.width = 132,
+    this.height = 112,
+  });
 
   final String picturePath;
+  final double width;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
     final posColors = context.posColors;
     final colorScheme = Theme.of(context).colorScheme;
     final hasFile = picturePath.trim().isNotEmpty;
+    final isCompact = height < 80;
 
     return Container(
-      width: 132,
-      height: 112,
-      padding: const EdgeInsets.all(AppSizes.spaceMd),
+      width: width,
+      height: height,
+      padding: EdgeInsets.all(isCompact ? AppSizes.spaceXs : AppSizes.spaceMd),
       decoration: BoxDecoration(
         color: posColors.fieldReadOnlyBackground,
         borderRadius: BorderRadius.circular(AppSizes.masterFieldRadius),
@@ -244,13 +337,13 @@ class ItemPicturePreview extends StatelessWidget {
         children: [
           Icon(
             hasFile ? Icons.image_rounded : Icons.inventory_2_outlined,
-            size: 30,
+            size: isCompact ? 20 : 30,
             color: hasFile ? posColors.accent : colorScheme.onSurfaceVariant,
           ),
-          const SizedBox(height: AppSizes.spaceXs),
+          const SizedBox(height: 2),
           Text(
             hasFile ? picturePath.trim() : 'No Picture',
-            maxLines: 2,
+            maxLines: isCompact ? 1 : 2,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(

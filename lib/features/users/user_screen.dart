@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/router/app_router.dart';
+import '../../app/router/utility_routes.dart';
 import '../../core/shortcuts/master_shortcuts.dart';
 import '../../core/theme/app_sizes.dart';
 import '../../core/widgets/confirm_dialog.dart';
@@ -18,7 +19,6 @@ import '../../data/dummy/user_dummy.dart';
 import '../../data/models/pos_user.dart';
 import 'providers/user_provider.dart';
 import 'widgets/user_form.dart';
-import 'widgets/user_rights_dialog.dart';
 
 /// User Master CRUD screen reusing `MasterScaffold` inside the shared `PosShell` `ShellRoute`.
 class UserScreen extends ConsumerStatefulWidget {
@@ -250,17 +250,12 @@ class _UserScreenState extends ConsumerState<UserScreen> {
     });
   }
 
-  Future<void> _onOpenRights({required bool readOnly}) async {
-    final updated = await UserRightsDialog.show(
-      context,
-      userName: _nameController.text.trim(),
-      availableRights: userRightsChoicesDummy,
-      selectedRights: _rights,
-      readOnly: readOnly,
-    );
-    if (updated != null && mounted) {
-      setState(() => _rights = updated);
+  void _onOpenRights() {
+    if (GoRouter.maybeOf(context) != null) {
+      context.go(UtilityRoutes.userRights);
+      return;
     }
+    _showMessage('User Rights page is available under Utilities → User Rights.');
   }
 
   void _onExit() {
@@ -431,7 +426,7 @@ class _UserScreenState extends ConsumerState<UserScreen> {
                   _branchNameController.text =
                       resolveBranchName(branches, value);
                 },
-                onOpenRights: () => _onOpenRights(readOnly: isViewMode),
+                onOpenRights: _onOpenRights,
               );
 
         return CallbackShortcuts(

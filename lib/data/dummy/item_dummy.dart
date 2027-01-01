@@ -47,10 +47,8 @@ const List<String> itemBranchesDummy = [
 
 const List<String> itemTypesDummy = [
   'Finished',
-  'Raw Material',
-  'Semi-Finished',
-  'Combo',
-  'Service',
+  'Raw',
+  'Both',
 ];
 
 const List<String> itemInventoryTypesDummy = ['Q', 'A', 'N'];

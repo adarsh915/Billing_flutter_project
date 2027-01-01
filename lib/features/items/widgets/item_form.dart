@@ -158,13 +158,26 @@ class ItemForm extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isWide = constraints.maxWidth >= 780;
+        final useCompactDesktop = constraints.maxWidth >= 700;
         final isMobile = constraints.maxWidth < 480;
         final labelW = isMobile ? 124.0 : 148.0;
 
+        // When rendered inside a non-scrolling desktop card, `constraints.maxHeight`
+        // is bounded — size rows dynamically so ALL 39 fields fit with zero scroll.
+        final availH = constraints.hasBoundedHeight
+            ? constraints.maxHeight
+            : MediaQuery.sizeOf(context).height - 320;
+        final gap =
+            useCompactDesktop ? (availH < 430 ? 4.0 : 6.0) : AppSizes.spaceSm;
+        final computedH = useCompactDesktop
+            ? ((availH - (11 * gap) - 18) / 12).clamp(26.0, 38.0)
+            : 36.0;
+        final barH = computedH.clamp(28.0, 38.0);
+
         final codeLabel = Text(
           'Item Code :',
-          style: textTheme.titleSmall?.copyWith(
+          style: (computedH < 31 ? textTheme.bodySmall : textTheme.titleSmall)
+              ?.copyWith(
             color: posColors.cardContent,
             fontWeight: FontWeight.w700,
           ),
@@ -172,26 +185,33 @@ class ItemForm extends StatelessWidget {
         final codeBox = ItemTextBox(
           controller: idController,
           readOnly: idReadOnly,
-          width: 128,
+          width: 120,
+          height: useCompactDesktop ? barH : 36,
         );
         final lookupButton = SizedBox(
-          height: 36,
+          height: useCompactDesktop ? barH : 36,
           child: FilledButton.icon(
             onPressed: onLookup,
             style: FilledButton.styleFrom(
               backgroundColor: posColors.accent,
               foregroundColor: posColors.onHeader,
               padding: const EdgeInsets.symmetric(
-                horizontal: AppSizes.spaceLg,
+                horizontal: AppSizes.spaceMd,
               ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppSizes.masterFieldRadius),
               ),
             ),
-            icon: const Icon(Icons.search_rounded, size: 18),
+            icon: Icon(
+              Icons.search_rounded,
+              size: useCompactDesktop ? 16 : 18,
+            ),
             label: Text(
               'Lookup [F2]',
-              style: textTheme.bodyMedium?.copyWith(
+              style: (useCompactDesktop
+                      ? textTheme.bodySmall
+                      : textTheme.bodyMedium)
+                  ?.copyWith(
                 color: posColors.onHeader,
                 fontWeight: FontWeight.w700,
               ),
@@ -199,9 +219,9 @@ class ItemForm extends StatelessWidget {
           ),
         );
         final namePreview = Container(
-          height: 36,
+          height: useCompactDesktop ? barH : 36,
           alignment: Alignment.centerLeft,
-          padding: const EdgeInsets.symmetric(horizontal: AppSizes.spaceLg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSizes.spaceMd),
           decoration: BoxDecoration(
             color: posColors.fieldBackground,
             borderRadius: BorderRadius.circular(AppSizes.masterFieldRadius),
@@ -213,7 +233,10 @@ class ItemForm extends StatelessWidget {
               nameController.text.isEmpty ? '—' : nameController.text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: textTheme.bodyMedium?.copyWith(
+              style: (useCompactDesktop
+                      ? textTheme.bodySmall
+                      : textTheme.bodyMedium)
+                  ?.copyWith(
                 color: posColors.cardContent,
                 fontWeight: FontWeight.w700,
               ),
@@ -222,9 +245,9 @@ class ItemForm extends StatelessWidget {
         );
 
         final idBar = Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSizes.spaceLg,
-            vertical: AppSizes.spaceMd,
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSizes.spaceMd,
+            vertical: useCompactDesktop ? 5 : AppSizes.spaceMd,
           ),
           decoration: BoxDecoration(
             color: posColors.softBlueBar,
@@ -234,11 +257,11 @@ class ItemForm extends StatelessWidget {
               ? Row(
                   children: [
                     codeLabel,
-                    const SizedBox(width: AppSizes.spaceMd),
+                    const SizedBox(width: AppSizes.spaceSm),
                     codeBox,
-                    const SizedBox(width: AppSizes.spaceMd),
+                    const SizedBox(width: AppSizes.spaceSm),
                     lookupButton,
-                    const SizedBox(width: AppSizes.spaceMd),
+                    const SizedBox(width: AppSizes.spaceSm),
                     Expanded(child: namePreview),
                   ],
                 )
@@ -254,6 +277,17 @@ class ItemForm extends StatelessWidget {
                   ],
                 ),
         );
+
+        if (useCompactDesktop) {
+          return _buildCompactDesktop(
+            context: context,
+            idBar: idBar,
+            moneyFmt: moneyFmt,
+            digitsFmt: digitsFmt,
+            rowHeight: computedH,
+            gap: gap,
+          );
+        }
 
         final leftColumn = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -359,6 +393,19 @@ class ItemForm extends StatelessWidget {
             ),
             const SizedBox(height: AppSizes.spaceSm),
             ItemFieldRow(
+              label: 'Online Rate',
+              labelWidth: labelW,
+              child: ItemTextBox(
+                controller: onlineRateController,
+                readOnly: readOnly,
+                textAlign: TextAlign.right,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [moneyFmt],
+              ),
+            ),
+            const SizedBox(height: AppSizes.spaceSm),
+            ItemFieldRow(
               label: 'Happy Hour Rate',
               labelWidth: labelW,
               child: ItemTextBox(
@@ -423,20 +470,6 @@ class ItemForm extends StatelessWidget {
                     onChanged: onTaxTypeChanged,
                   ),
                 ],
-              ),
-            ),
-            const SizedBox(height: AppSizes.spaceSm),
-            ItemFieldRow(
-              label: 'Online Rate',
-              labelWidth: labelW,
-              child: ItemTextBox(
-                controller: onlineRateController,
-                readOnly: readOnly,
-                width: 96,
-                textAlign: TextAlign.right,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: [moneyFmt],
               ),
             ),
             const SizedBox(height: AppSizes.spaceSm),
@@ -754,50 +787,1026 @@ class ItemForm extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSizes.spaceMd),
-            if (isWide)
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: leftColumn),
-                  const SizedBox(width: AppSizes.spaceXl),
-                  Expanded(child: rightColumn),
-                ],
-              )
-            else ...[
-              leftColumn,
-              const SizedBox(height: AppSizes.spaceMd),
-              Divider(color: posColors.cardBorder),
-              const SizedBox(height: AppSizes.spaceMd),
-              rightColumn,
-            ],
+            leftColumn,
             const SizedBox(height: AppSizes.spaceMd),
             Divider(color: posColors.cardBorder),
             const SizedBox(height: AppSizes.spaceMd),
-            if (isWide)
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(child: notesFields),
-                  const SizedBox(width: AppSizes.spaceXl),
-                  ItemPicturePreview(picturePath: pictureController.text),
-                ],
-              )
-            else
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  notesFields,
-                  const SizedBox(height: AppSizes.spaceMd),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child:
-                        ItemPicturePreview(picturePath: pictureController.text),
-                  ),
-                ],
-              ),
+            rightColumn,
+            const SizedBox(height: AppSizes.spaceMd),
+            Divider(color: posColors.cardBorder),
+            const SizedBox(height: AppSizes.spaceMd),
+            notesFields,
+            const SizedBox(height: AppSizes.spaceMd),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: ItemPicturePreview(picturePath: pictureController.text),
+            ),
           ],
         );
       },
+    );
+  }
+
+  /// Adaptive 3-column desktop layout displaying ALL 39 Item Master fields on a single screen
+  /// sized mathematically to `availableHeight` — zero scrollbars on 720p, 900p, and 1080p.
+  Widget _buildCompactDesktop({
+    required BuildContext context,
+    required Widget idBar,
+    required TextInputFormatter moneyFmt,
+    required TextInputFormatter digitsFmt,
+    required double rowHeight,
+    required double gap,
+  }) {
+    final posColors = context.posColors;
+    final textTheme = Theme.of(context).textTheme;
+    final h = rowHeight;
+    final isTall = h >= 34;
+    final compactText = h < 34;
+    final lw1 = isTall ? 112.0 : 102.0;
+    final lw2 = isTall ? 114.0 : 104.0;
+    final lw3 = isTall ? 92.0 : 84.0;
+    final pL = isTall ? 72.0 : 66.0;
+    final pR = isTall ? 68.0 : 62.0;
+
+    final col1 = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ItemFieldRow(
+          label: 'SUNIT',
+          labelWidth: lw1,
+          compact: compactText,
+          child: Row(
+            children: [
+              Expanded(
+                flex: 3,
+                child: ItemDropdownBox<String>(
+                  value: saleUnit,
+                  items: itemUnitsDummy,
+                  labelBuilder: (v) => v,
+                  readOnly: readOnly,
+                  height: h,
+                  onChanged: onSaleUnitChanged,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                flex: 2,
+                child: ItemTextBox(
+                  controller: saleUnitFactorController,
+                  readOnly: readOnly,
+                  height: h,
+                  textAlign: TextAlign.right,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [moneyFmt],
+                ),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: gap),
+        ItemFieldRow(
+          label: 'PUNIT',
+          labelWidth: lw1,
+          compact: compactText,
+          child: Row(
+            children: [
+              Expanded(
+                flex: 3,
+                child: ItemDropdownBox<String>(
+                  value: purchaseUnit,
+                  items: itemUnitsDummy,
+                  labelBuilder: (v) => v,
+                  readOnly: readOnly,
+                  height: h,
+                  onChanged: onPurchaseUnitChanged,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                flex: 2,
+                child: ItemTextBox(
+                  controller: purchaseUnitFactorController,
+                  readOnly: readOnly,
+                  height: h,
+                  textAlign: TextAlign.right,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [moneyFmt],
+                ),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: gap),
+        ItemFieldRow(
+          label: 'Sale Rate',
+          labelWidth: lw1,
+          compact: compactText,
+          child: ItemTextBox(
+            controller: saleRateController,
+            readOnly: readOnly,
+            height: h,
+            textAlign: TextAlign.right,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [moneyFmt],
+          ),
+        ),
+        SizedBox(height: gap),
+        ItemFieldRow(
+          label: 'MRP',
+          labelWidth: lw1,
+          compact: compactText,
+          child: ItemTextBox(
+            controller: mrpController,
+            readOnly: readOnly,
+            height: h,
+            textAlign: TextAlign.right,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [moneyFmt],
+          ),
+        ),
+        SizedBox(height: gap),
+        ItemFieldRow(
+          label: 'Online Rate',
+          labelWidth: lw1,
+          compact: compactText,
+          child: ItemTextBox(
+            controller: onlineRateController,
+            readOnly: readOnly,
+            height: h,
+            textAlign: TextAlign.right,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [moneyFmt],
+          ),
+        ),
+        SizedBox(height: gap),
+        ItemFieldRow(
+          label: 'Happy Hour',
+          labelWidth: lw1,
+          compact: compactText,
+          child: ItemTextBox(
+            controller: happyHourRateController,
+            readOnly: readOnly,
+            height: h,
+            textAlign: TextAlign.right,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [moneyFmt],
+          ),
+        ),
+        SizedBox(height: gap),
+        ItemFieldRow(
+          label: 'Purchase Rate',
+          labelWidth: lw1,
+          compact: compactText,
+          child: ItemTextBox(
+            controller: purchaseRateController,
+            readOnly: readOnly,
+            height: h,
+            textAlign: TextAlign.right,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [moneyFmt],
+          ),
+        ),
+        SizedBox(height: gap),
+        ItemFieldRow(
+          label: 'GST @',
+          labelWidth: lw1,
+          compact: compactText,
+          child: Row(
+            children: [
+              SizedBox(
+                width: 60,
+                child: ItemDropdownBox<int>(
+                  value: gstPercent,
+                  items: itemGstRatesDummy,
+                  labelBuilder: (v) => '$v',
+                  readOnly: readOnly,
+                  height: h,
+                  onChanged: onGstChanged,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: ItemDropdownBox<String>(
+                  value: taxType,
+                  items: itemTaxTypesDummy,
+                  labelBuilder: (v) => v,
+                  readOnly: readOnly,
+                  height: h,
+                  onChanged: onTaxTypeChanged,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+
+    final col2 = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ItemFieldRow(
+          label: 'Opening Stock',
+          labelWidth: lw2,
+          compact: compactText,
+          child: ItemTextBox(
+            controller: openingStockController,
+            readOnly: readOnly,
+            height: h,
+            textAlign: TextAlign.right,
+            inputFormatters: [moneyFmt],
+          ),
+        ),
+        SizedBox(height: gap),
+        ItemFieldRow(
+          label: 'Closing Stock',
+          labelWidth: lw2,
+          compact: compactText,
+          child: ItemTextBox(
+            controller: closingStockController,
+            readOnly: readOnly,
+            height: h,
+            textAlign: TextAlign.right,
+            inputFormatters: [moneyFmt],
+          ),
+        ),
+        SizedBox(height: gap),
+        ItemFieldRow(
+          label: 'Least Qty',
+          labelWidth: lw2,
+          compact: compactText,
+          child: ItemTextBox(
+            controller: leastQtyController,
+            readOnly: readOnly,
+            height: h,
+            textAlign: TextAlign.right,
+            inputFormatters: [moneyFmt],
+          ),
+        ),
+        SizedBox(height: gap),
+        ItemFieldRow(
+          label: 'Reorder Lvl',
+          labelWidth: lw2,
+          compact: compactText,
+          child: ItemTextBox(
+            controller: reorderLevelController,
+            readOnly: readOnly,
+            height: h,
+            textAlign: TextAlign.right,
+            inputFormatters: [moneyFmt],
+          ),
+        ),
+        SizedBox(height: gap),
+        ItemFieldRow(
+          label: 'Next Reorder',
+          labelWidth: lw2,
+          compact: compactText,
+          child: ItemTextBox(
+            controller: nextReorderLevelController,
+            readOnly: readOnly,
+            height: h,
+            textAlign: TextAlign.right,
+            inputFormatters: [moneyFmt],
+          ),
+        ),
+        SizedBox(height: gap),
+        ItemFieldRow(
+          label: 'Morning Time',
+          labelWidth: lw2,
+          compact: compactText,
+          child: _InlineTimeRange(
+            fromController: morningTimeFromController,
+            toController: morningTimeToController,
+            readOnly: readOnly,
+            height: h,
+            defaultFrom: const TimeOfDay(hour: 9, minute: 0),
+            defaultTo: const TimeOfDay(hour: 12, minute: 0),
+          ),
+        ),
+        SizedBox(height: gap),
+        ItemFieldRow(
+          label: 'Evening Time',
+          labelWidth: lw2,
+          compact: compactText,
+          child: _InlineTimeRange(
+            fromController: eveningTimeFromController,
+            toController: eveningTimeToController,
+            readOnly: readOnly,
+            height: h,
+            defaultFrom: const TimeOfDay(hour: 17, minute: 0),
+            defaultTo: const TimeOfDay(hour: 21, minute: 0),
+          ),
+        ),
+        SizedBox(height: gap),
+        ItemFieldRow(
+          label: 'Prod. Branch',
+          labelWidth: lw2,
+          compact: compactText,
+          child: ItemDropdownBox<String>(
+            value: productionBranch,
+            items: itemBranchesDummy,
+            labelBuilder: (v) => v,
+            readOnly: readOnly,
+            height: h,
+            onChanged: onProductionBranchChanged,
+          ),
+        ),
+      ],
+    );
+
+    final col3 = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ItemFieldRow(
+          label: 'HSN Code',
+          labelWidth: lw3,
+          compact: compactText,
+          child: ItemTextBox(
+            controller: hsnController,
+            readOnly: readOnly,
+            height: h,
+          ),
+        ),
+        SizedBox(height: gap),
+        ItemFieldRow(
+          label: 'Parent Item',
+          labelWidth: lw3,
+          compact: compactText,
+          child: ItemTextBox(
+            controller: parentItemController,
+            readOnly: readOnly,
+            height: h,
+          ),
+        ),
+        SizedBox(height: gap),
+        Row(
+          children: [
+            Expanded(
+              child: ItemFieldRow(
+                label: 'Disp. Loc.',
+                labelWidth: pL,
+                compact: compactText,
+                child: ItemTextBox(
+                  controller: displayLocationController,
+                  readOnly: readOnly,
+                  height: h,
+                  textAlign: TextAlign.right,
+                  inputFormatters: [digitsFmt],
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: ItemFieldRow(
+                label: 'Validity',
+                labelWidth: pR,
+                compact: compactText,
+                child: ItemTextBox(
+                  controller: validityDaysController,
+                  readOnly: readOnly,
+                  height: h,
+                  textAlign: TextAlign.right,
+                  inputFormatters: [digitsFmt],
+                ),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: gap),
+        Row(
+          children: [
+            Expanded(
+              child: ItemFieldRow(
+                label: 'Weight',
+                labelWidth: pL,
+                compact: compactText,
+                child: ItemTextBox(
+                  controller: weightController,
+                  readOnly: readOnly,
+                  height: h,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: ItemFieldRow(
+                label: 'Prep Min',
+                labelWidth: pR,
+                compact: compactText,
+                child: ItemTextBox(
+                  controller: prepMinutesController,
+                  readOnly: readOnly,
+                  height: h,
+                  textAlign: TextAlign.right,
+                  inputFormatters: [digitsFmt],
+                ),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: gap),
+        Row(
+          children: [
+            Expanded(
+              child: ItemFieldRow(
+                label: 'Item Type',
+                labelWidth: pL,
+                compact: compactText,
+                child: ItemDropdownBox<String>(
+                  value: itemType,
+                  items: itemTypesDummy,
+                  labelBuilder: (v) => v,
+                  readOnly: readOnly,
+                  height: h,
+                  onChanged: onItemTypeChanged,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: ItemFieldRow(
+                label: 'Inv. Type',
+                labelWidth: pR,
+                compact: compactText,
+                child: ItemDropdownBox<String>(
+                  value: inventoryType,
+                  items: itemInventoryTypesDummy,
+                  labelBuilder: (v) => v,
+                  readOnly: readOnly,
+                  height: h,
+                  onChanged: onInventoryTypeChanged,
+                ),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: gap),
+        Row(
+          children: [
+            Expanded(
+              child: ItemFieldRow(
+                label: 'Share %',
+                labelWidth: pL,
+                compact: compactText,
+                child: ItemTextBox(
+                  controller: salesmanShareController,
+                  readOnly: readOnly,
+                  height: h,
+                  textAlign: TextAlign.right,
+                  inputFormatters: [digitsFmt],
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _CompactColorSwatch(
+                colorValue: colorValue,
+                readOnly: readOnly,
+                height: h,
+                labelWidth: pR,
+                compact: compactText,
+                onChanged: onColorChanged,
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: gap),
+        Row(
+          children: [
+            Expanded(
+              child: ItemFieldRow(
+                label: 'Screen ?',
+                labelWidth: pL,
+                compact: compactText,
+                child: ItemDropdownBox<bool>(
+                  value: displayOnScreen,
+                  items: _yesNo,
+                  labelBuilder: _yesNoLabel,
+                  readOnly: readOnly,
+                  height: h,
+                  onChanged: onDisplayOnScreenChanged,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: ItemFieldRow(
+                label: 'Inv. Item ?',
+                labelWidth: pR,
+                compact: compactText,
+                child: ItemDropdownBox<bool>(
+                  value: isInventoryItem,
+                  items: _yesNo,
+                  labelBuilder: _yesNoLabel,
+                  readOnly: readOnly,
+                  height: h,
+                  onChanged: onInventoryItemChanged,
+                ),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: gap),
+        Row(
+          children: [
+            Expanded(
+              child: ItemFieldRow(
+                label: 'Coupon ?',
+                labelWidth: 62,
+                compact: compactText,
+                child: ItemDropdownBox<bool>(
+                  value: printInCoupon,
+                  items: _yesNo,
+                  labelBuilder: _yesNoLabel,
+                  readOnly: readOnly,
+                  height: h,
+                  onChanged: onPrintInCouponChanged,
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: ItemFieldRow(
+                label: 'Dept Stk',
+                labelWidth: 56,
+                compact: compactText,
+                child: ItemDropdownBox<bool>(
+                  value: departmentStock,
+                  items: _yesNo,
+                  labelBuilder: _yesNoLabel,
+                  readOnly: readOnly,
+                  height: h,
+                  onChanged: onDepartmentStockChanged,
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: ItemFieldRow(
+                label: 'Expiry',
+                labelWidth: 46,
+                compact: compactText,
+                child: ItemDropdownBox<bool>(
+                  value: expiryApplied,
+                  items: _yesNo,
+                  labelBuilder: _yesNoLabel,
+                  readOnly: readOnly,
+                  height: h,
+                  onChanged: onExpiryAppliedChanged,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        idBar,
+        SizedBox(height: gap),
+        Row(
+          children: [
+            Expanded(
+              flex: 5,
+              child: ItemFieldRow(
+                label: 'ITEM NAME',
+                labelWidth: lw1,
+                required: true,
+                compact: compactText,
+                child: ItemTextBox(
+                  controller: nameController,
+                  focusNode: nameFocusNode,
+                  readOnly: readOnly,
+                  height: h,
+                  errorText: nameError,
+                  onChanged: onNameChanged,
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSizes.spaceLg),
+            Expanded(
+              flex: 3,
+              child: ItemFieldRow(
+                label: 'Dept',
+                labelWidth: 46,
+                compact: compactText,
+                child: ItemDropdownBox<String>(
+                  value: department,
+                  items: itemDepartmentsDummy,
+                  labelBuilder: (v) => v,
+                  readOnly: readOnly,
+                  height: h,
+                  onChanged: onDepartmentChanged,
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSizes.spaceLg),
+            Expanded(
+              flex: 3,
+              child: ItemFieldRow(
+                label: 'MENU',
+                labelWidth: 50,
+                compact: compactText,
+                child: ItemDropdownBox<String>(
+                  value: menuName,
+                  items: itemMenusDummy,
+                  labelBuilder: (v) => v,
+                  readOnly: readOnly,
+                  height: h,
+                  onChanged: onMenuChanged,
+                ),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: gap),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: col1),
+            const SizedBox(width: AppSizes.spaceLg),
+            Expanded(child: col2),
+            const SizedBox(width: AppSizes.spaceLg),
+            Expanded(child: col3),
+          ],
+        ),
+        SizedBox(height: gap),
+        Divider(height: 1, color: posColors.cardBorder),
+        SizedBox(height: gap),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ItemFieldRow(
+                          label: 'Remark',
+                          labelWidth: 74,
+                          compact: compactText,
+                          child: ItemTextBox(
+                            controller: remarkController,
+                            readOnly: readOnly,
+                            height: h,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: AppSizes.spaceLg),
+                      Expanded(
+                        child: ItemFieldRow(
+                          label: 'Ingredient',
+                          labelWidth: 82,
+                          compact: compactText,
+                          child: ItemTextBox(
+                            controller: ingredientController,
+                            readOnly: readOnly,
+                            height: h,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: gap),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ItemFieldRow(
+                          label: 'L. Name',
+                          labelWidth: 74,
+                          compact: compactText,
+                          child: ItemTextBox(
+                            controller: localNameController,
+                            readOnly: readOnly,
+                            height: h,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: AppSizes.spaceLg),
+                      Expanded(
+                        child: ItemFieldRow(
+                          label: 'Picture',
+                          labelWidth: 82,
+                          compact: compactText,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: ItemTextBox(
+                                  controller: pictureController,
+                                  readOnly: readOnly,
+                                  height: h,
+                                  hintText: 'No file selected',
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              SizedBox(
+                                height: h,
+                                child: FilledButton.icon(
+                                  onPressed: readOnly ? null : onSelectFile,
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: posColors.exitBg,
+                                    foregroundColor: posColors.exitContent,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: AppSizes.spaceMd,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        AppSizes.masterFieldRadius,
+                                      ),
+                                    ),
+                                  ),
+                                  icon: const Icon(
+                                    Icons.folder_open_rounded,
+                                    size: 15,
+                                  ),
+                                  label: Text(
+                                    'Select',
+                                    style: textTheme.bodySmall?.copyWith(
+                                      color: posColors.exitContent,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSizes.spaceLg),
+            ItemPicturePreview(
+              picturePath: pictureController.text,
+              width: isTall ? 104 : 90,
+              height: h * 2 + gap,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Inline single-row time range picker (`From` to `To`) reusing `_EnterTimeDialog`.
+class _InlineTimeRange extends StatefulWidget {
+  const _InlineTimeRange({
+    required this.fromController,
+    required this.toController,
+    required this.readOnly,
+    required this.height,
+    required this.defaultFrom,
+    required this.defaultTo,
+  });
+
+  final TextEditingController fromController;
+  final TextEditingController toController;
+  final bool readOnly;
+  final double height;
+  final TimeOfDay defaultFrom;
+  final TimeOfDay defaultTo;
+
+  @override
+  State<_InlineTimeRange> createState() => _InlineTimeRangeState();
+}
+
+class _InlineTimeRangeState extends State<_InlineTimeRange> {
+  TimeOfDay _parseOrFallback(String raw, TimeOfDay fallback) {
+    final trimmed = raw.trim().toUpperCase();
+    final match =
+        RegExp(r'^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$').firstMatch(trimmed);
+    if (match != null) {
+      var h = int.tryParse(match.group(1) ?? '');
+      final m = int.tryParse(match.group(2) ?? '');
+      final period = match.group(3);
+      if (h != null && m != null && m >= 0 && m < 60) {
+        if (period == 'AM') {
+          if (h == 12) h = 0;
+          if (h >= 0 && h < 12) return TimeOfDay(hour: h, minute: m);
+        } else if (period == 'PM') {
+          if (h >= 1 && h < 12) h += 12;
+          if (h >= 12 && h < 24) return TimeOfDay(hour: h, minute: m);
+        } else if (h >= 0 && h < 24) {
+          return TimeOfDay(hour: h, minute: m);
+        }
+      }
+    }
+    return fallback;
+  }
+
+  String _formatTime(TimeOfDay time) {
+    final period = time.period == DayPeriod.am ? 'AM' : 'PM';
+    final h12 = time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod;
+    final h = h12.toString().padLeft(2, '0');
+    final m = time.minute.toString().padLeft(2, '0');
+    return '$h:$m $period';
+  }
+
+  Future<void> _pick(
+    TextEditingController controller,
+    TimeOfDay fallback,
+  ) async {
+    if (widget.readOnly) return;
+    final initial = _parseOrFallback(controller.text, fallback);
+    final result = await showDialog<Object>(
+      context: context,
+      builder: (_) => _EnterTimeDialog(initialTime: initial),
+    );
+    if (!mounted || result == null) return;
+
+    TimeOfDay? picked;
+    if (result is _SwitchToDialPicker) {
+      picked = await showTimePicker(
+        context: context,
+        initialTime: result.currentTime,
+        initialEntryMode: TimePickerEntryMode.dial,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false),
+          child: child ?? const SizedBox.shrink(),
+        ),
+      );
+    } else if (result is TimeOfDay) {
+      picked = result;
+    }
+
+    if (picked != null && mounted) {
+      setState(() => controller.text = _formatTime(picked!));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final posColors = context.posColors;
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    Widget buildSlot(TextEditingController ctrl, String hint, TimeOfDay fb) {
+      final radius = BorderRadius.circular(AppSizes.masterFieldRadius);
+      return Expanded(
+        child: Material(
+          color: widget.readOnly
+              ? posColors.fieldReadOnlyBackground
+              : posColors.fieldBackground,
+          shape: RoundedRectangleBorder(
+            borderRadius: radius,
+            side: BorderSide(
+              color: widget.readOnly ? posColors.fieldBorder : posColors.accent,
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: widget.readOnly ? null : () => _pick(ctrl, fb),
+            borderRadius: radius,
+            child: SizedBox(
+              height: widget.height,
+              child: Center(
+                child: ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: ctrl,
+                  builder: (_, val, _) {
+                    final hasValue = val.text.trim().isNotEmpty;
+                    return Text(
+                      hasValue ? val.text.trim() : hint,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: hasValue
+                            ? colorScheme.onSurface
+                            : colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Row(
+      children: [
+        buildSlot(widget.fromController, 'From', widget.defaultFrom),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Text(
+            'to',
+            style: textTheme.bodySmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        buildSlot(widget.toController, 'To', widget.defaultTo),
+      ],
+    );
+  }
+}
+
+/// Compact color swatch button used inside the 3-column desktop Item Master grid.
+class _CompactColorSwatch extends StatelessWidget {
+  const _CompactColorSwatch({
+    required this.colorValue,
+    required this.readOnly,
+    required this.height,
+    required this.labelWidth,
+    required this.compact,
+    required this.onChanged,
+  });
+
+  final int colorValue;
+  final bool readOnly;
+  final double height;
+  final double labelWidth;
+  final bool compact;
+  final ValueChanged<int> onChanged;
+
+  static const List<int> _palette = [
+    0xFFFFFFFF,
+    0xFFE3F2FD,
+    0xFFBBDEFB,
+    0xFFE8F5E9,
+    0xFFFFF8E1,
+    0xFFFCE4EC,
+    0xFFEDE7F6,
+    0xFFFFF3E0,
+    0xFF1769D2,
+    0xFF1E9E3E,
+    0xFFF57C00,
+    0xFFE53935,
+  ];
+
+  Future<void> _pickColor(BuildContext context) async {
+    if (readOnly) return;
+    final picked = await showDialog<int>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Select Item Color'),
+        content: Wrap(
+          spacing: AppSizes.spaceSm,
+          runSpacing: AppSizes.spaceSm,
+          children: [
+            for (final hex in _palette)
+              InkWell(
+                onTap: () => Navigator.of(dialogContext).pop(hex),
+                child: Container(
+                  width: 38,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    color: Color(hex),
+                    borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+                    border: Border.all(
+                      color: hex == colorValue
+                          ? context.posColors.accent
+                          : context.posColors.fieldBorder,
+                      width: hex == colorValue ? 2 : 1,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancel'),
+          ),
+        ],
+      ),
+    );
+    if (picked != null) onChanged(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final posColors = context.posColors;
+    return ItemFieldRow(
+      label: 'Color',
+      labelWidth: labelWidth,
+      compact: compact,
+      child: Tooltip(
+        message: readOnly ? 'Item Color' : 'Click to pick touch screen color',
+        child: InkWell(
+          onTap: readOnly ? null : () => _pickColor(context),
+          onDoubleTap: readOnly ? null : () => _pickColor(context),
+          borderRadius: BorderRadius.circular(AppSizes.masterFieldRadius),
+          child: Container(
+            height: height,
+            decoration: BoxDecoration(
+              color: Color(colorValue),
+              borderRadius: BorderRadius.circular(AppSizes.masterFieldRadius),
+              border: Border.all(
+                color: readOnly ? posColors.fieldBorder : posColors.accent,
+                width: readOnly ? 1 : 1.5,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

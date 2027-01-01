@@ -59,7 +59,7 @@ class DepartmentFieldsForm extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         RecordIdBar(
-          label: 'Group Code',
+          label: 'Department Code',
           controller: idController,
           readOnly: idReadOnly,
           onLookup: onLookupDepartment,

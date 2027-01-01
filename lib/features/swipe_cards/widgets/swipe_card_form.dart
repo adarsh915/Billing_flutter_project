@@ -98,7 +98,7 @@ class SwipeCardForm extends StatelessWidget {
               readOnly: idReadOnly,
               onLookup: onLookup,
             ),
-            const SizedBox(height: AppSizes.spaceMd),
+            const SizedBox(height: AppSizes.spaceSm),
             AppTextField(
               icon: Icons.credit_card_rounded,
               label: 'Card Name',
@@ -110,7 +110,7 @@ class SwipeCardForm extends StatelessWidget {
               errorText: cardNameError,
               onChanged: onCardNameChanged,
             ),
-            const SizedBox(height: AppSizes.spaceMd),
+            const SizedBox(height: AppSizes.spaceSm),
             Builder(
               builder: (context) {
                 final cardTypeDropdown = SizedBox(
@@ -194,7 +194,7 @@ class SwipeCardForm extends StatelessWidget {
                 );
               },
             ),
-            const SizedBox(height: AppSizes.spaceMd),
+            const SizedBox(height: AppSizes.spaceSm),
             _NewCustomerSection(
               mobileController: mobileController,
               discountController: discountController,
@@ -207,28 +207,61 @@ class SwipeCardForm extends StatelessWidget {
               onOk: onCustomerOk,
               onCancel: onCustomerCancel,
             ),
-            const SizedBox(height: AppSizes.spaceMd),
-            _TimeSlotRow(
-              label: 'BF Time',
-              fromController: bfFromController,
-              toController: bfToController,
-              readOnly: readOnly,
-            ),
             const SizedBox(height: AppSizes.spaceSm),
-            _TimeSlotRow(
-              label: 'Lunch Time',
-              fromController: lunchFromController,
-              toController: lunchToController,
-              readOnly: readOnly,
-            ),
+            if (wide)
+              Row(
+                children: [
+                  Expanded(
+                    child: _InlineTimePair(
+                      label: 'BF',
+                      fromController: bfFromController,
+                      toController: bfToController,
+                      readOnly: readOnly,
+                    ),
+                  ),
+                  const SizedBox(width: AppSizes.spaceMd),
+                  Expanded(
+                    child: _InlineTimePair(
+                      label: 'Lunch',
+                      fromController: lunchFromController,
+                      toController: lunchToController,
+                      readOnly: readOnly,
+                    ),
+                  ),
+                  const SizedBox(width: AppSizes.spaceMd),
+                  Expanded(
+                    child: _InlineTimePair(
+                      label: 'Dinner',
+                      fromController: dinnerFromController,
+                      toController: dinnerToController,
+                      readOnly: readOnly,
+                    ),
+                  ),
+                ],
+              )
+            else ...[
+              _TimeSlotRow(
+                label: 'BF Time',
+                fromController: bfFromController,
+                toController: bfToController,
+                readOnly: readOnly,
+              ),
+              const SizedBox(height: AppSizes.spaceSm),
+              _TimeSlotRow(
+                label: 'Lunch Time',
+                fromController: lunchFromController,
+                toController: lunchToController,
+                readOnly: readOnly,
+              ),
+              const SizedBox(height: AppSizes.spaceSm),
+              _TimeSlotRow(
+                label: 'Dinner Time',
+                fromController: dinnerFromController,
+                toController: dinnerToController,
+                readOnly: readOnly,
+              ),
+            ],
             const SizedBox(height: AppSizes.spaceSm),
-            _TimeSlotRow(
-              label: 'Dinner Time',
-              fromController: dinnerFromController,
-              toController: dinnerToController,
-              readOnly: readOnly,
-            ),
-            const SizedBox(height: AppSizes.spaceMd),
             Wrap(
               spacing: AppSizes.spaceMd,
               runSpacing: AppSizes.spaceMd,
@@ -388,19 +421,19 @@ class _NewCustomerSection extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: AppSizes.spaceSm),
+        const SizedBox(height: AppSizes.spaceXs),
         _LabeledLineInput(
           label: 'NAME',
           controller: customerNameController,
           readOnly: readOnly,
         ),
-        const SizedBox(height: AppSizes.spaceSm),
+        const SizedBox(height: AppSizes.spaceXs),
         _LabeledLineInput(
           label: 'ADDRESS 1',
           controller: address1Controller,
           readOnly: readOnly,
         ),
-        const SizedBox(height: AppSizes.spaceSm),
+        const SizedBox(height: AppSizes.spaceXs),
         _LabeledLineInput(
           label: 'ADDRESS 2',
           controller: address2Controller,
@@ -469,16 +502,16 @@ class _NewCustomerSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
-            height: 36,
+            height: 30,
             color: posColors.headerBackground,
             padding: const EdgeInsets.symmetric(horizontal: AppSizes.spaceLg),
             child: Row(
               children: [
-                Icon(Icons.people_rounded, color: posColors.onHeader, size: 18),
-                const SizedBox(width: AppSizes.spaceMd),
+                Icon(Icons.people_rounded, color: posColors.onHeader, size: 16),
+                const SizedBox(width: AppSizes.spaceSm),
                 Text(
                   'New Customer Entry',
-                  style: textTheme.bodyMedium?.copyWith(
+                  style: textTheme.bodySmall?.copyWith(
                     color: posColors.onHeader,
                     fontWeight: FontWeight.w700,
                   ),
@@ -487,7 +520,7 @@ class _NewCustomerSection extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(AppSizes.spaceMd),
+            padding: const EdgeInsets.all(AppSizes.spaceSm),
             child: wide
                 ? Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -599,6 +632,49 @@ class _LabeledLineInput extends StatelessWidget {
         const SizedBox(width: AppSizes.spaceMd),
         Expanded(
           child: _CompactBox(controller: controller, readOnly: readOnly),
+        ),
+      ],
+    );
+  }
+}
+
+class _InlineTimePair extends StatelessWidget {
+  const _InlineTimePair({
+    required this.label,
+    required this.fromController,
+    required this.toController,
+    required this.readOnly,
+  });
+
+  final String label;
+  final TextEditingController fromController;
+  final TextEditingController toController;
+  final bool readOnly;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Text(
+          '$label:',
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: context.posColors.cardContent,
+                fontWeight: FontWeight.w700,
+              ),
+        ),
+        const SizedBox(width: 4),
+        Expanded(
+          child: _CompactBox(
+            controller: fromController,
+            readOnly: readOnly,
+          ),
+        ),
+        const SizedBox(width: 4),
+        Expanded(
+          child: _CompactBox(
+            controller: toController,
+            readOnly: readOnly,
+          ),
         ),
       ],
     );
@@ -721,14 +797,14 @@ class _CompactBox extends StatelessWidget {
 
     final field = SizedBox(
       width: width,
-      height: AppSizes.masterFieldHeight,
+      height: 32,
       child: TextField(
         controller: controller,
         readOnly: readOnly,
         inputFormatters: formatters,
         onChanged: onChanged,
         textAlignVertical: TextAlignVertical.center,
-        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: colorScheme.onSurface,
               fontWeight: FontWeight.w600,
             ),
@@ -740,8 +816,8 @@ class _CompactBox extends StatelessWidget {
               ? posColors.fieldReadOnlyBackground
               : posColors.fieldBackground,
           contentPadding: const EdgeInsets.symmetric(
-            horizontal: AppSizes.spaceMd,
-            vertical: 10,
+            horizontal: AppSizes.spaceSm,
+            vertical: 7,
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppSizes.masterFieldRadius),

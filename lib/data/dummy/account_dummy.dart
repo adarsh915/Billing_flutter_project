@@ -3,14 +3,13 @@ import '../models/account.dart';
 /// Account group choices aligned with FA Group Master.
 const List<String> accountGroupChoicesDummy = [
   'Cash-in-Hand',
-  'Bank Accounts',
-  'Sundry Debtors',
-  'Sundry Creditors',
-  'Capital Account',
-  'Sales Accounts',
-  'Purchase Accounts',
-  'Direct Expenses',
-  'Indirect Expenses',
+  'Current Assets',
+  'Current Liabilities',
+  'CUSTOMER',
+  'Duties & Taxes',
+  'EMPLOYEE',
+  'Expenses (Direct/Mfr.)',
+  'Expenses (Indirect/Admn.)',
 ];
 
 /// Initial dummy account records starting with `602: CASH BOOK` from the reference screenshot.
@@ -41,7 +40,7 @@ final List<Account> initialAccountsDummy = [
     id: '603',
     entryDate: DateTime.utc(2022, 4, 1),
     name: 'HDFC BANK',
-    groupName: 'Bank Accounts',
+    groupName: 'Current Assets',
     address: 'Sector 18 Main Branch',
     gstinNo: '09AAACH2702H1Z1',
     state: 'Uttar Pradesh',
@@ -63,7 +62,7 @@ final List<Account> initialAccountsDummy = [
     id: '604',
     entryDate: DateTime.utc(2024, 1, 10),
     name: 'SHARMA TRADERS',
-    groupName: 'Sundry Debtors',
+    groupName: 'CUSTOMER',
     address: 'Shop 14, Wholesale Market',
     gstinNo: '07ABCDE1234F1Z2',
     state: 'Delhi',

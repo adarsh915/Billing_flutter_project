@@ -6,7 +6,8 @@ import '../../../core/theme/app_sizes.dart';
 import '../../../core/widgets/master/app_date_field.dart';
 import '../../../core/widgets/master/app_text_field.dart';
 
-/// Pure presentation form body for Barcode Printing matching the reference layout.
+/// Pure presentation form body for Barcode Printing.
+/// Desktop pairs fields onto compact rows so everything fits on one screen without scrolling.
 class BarcodeForm extends StatelessWidget {
   const BarcodeForm({
     super.key,
@@ -54,16 +55,83 @@ class BarcodeForm extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
+        final wide = constraints.maxWidth >= 660;
         final isMobile = constraints.maxWidth < 480;
-        final labelW = isMobile ? 114.0 : 142.0;
+        final labelW = isMobile ? 114.0 : 138.0;
+        final gap = wide ? AppSizes.spaceSm : AppSizes.spaceMd;
+
+        final mrpAndRate = Row(
+          children: [
+            SizedBox(
+              width: labelW,
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.currency_rupee_rounded,
+                    size: AppSizes.masterFieldIconSize,
+                    color: posColors.cardContent,
+                  ),
+                  const SizedBox(width: AppSizes.spaceMd),
+                  Expanded(
+                    child: Text(
+                      'MRP :',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: posColors.cardContent,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSizes.spaceMd),
+            Flexible(
+              child: SizedBox(
+                width: 120,
+                child: TextField(
+                  controller: mrpController,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [moneyFmt],
+                  textAlignVertical: TextAlignVertical.center,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurface,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  decoration: _boxDecoration(posColors, 'MRP'),
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSizes.spaceSm),
+            Flexible(
+              child: SizedBox(
+                width: 120,
+                child: TextField(
+                  controller: saleRateController,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [moneyFmt],
+                  textAlignVertical: TextAlignVertical.center,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurface,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  decoration: _boxDecoration(posColors, 'Rate'),
+                ),
+              ),
+            ),
+          ],
+        );
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Container(
-              padding: const EdgeInsets.symmetric(
+              padding: EdgeInsets.symmetric(
                 horizontal: AppSizes.spaceLg,
-                vertical: AppSizes.spaceMd,
+                vertical: wide ? 6 : AppSizes.spaceMd,
               ),
               decoration: BoxDecoration(
                 color: posColors.softBlueBar,
@@ -148,30 +216,56 @@ class BarcodeForm extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: AppSizes.spaceLg),
-            AppTextField(
-              icon: Icons.qr_code_rounded,
-              label: 'BarCode',
-              labelWidth: labelW,
-              controller: barcodeController,
-              fieldWidth: 260,
-            ),
-            const SizedBox(height: AppSizes.spaceMd),
+            SizedBox(height: wide ? AppSizes.spaceMd : AppSizes.spaceLg),
+            if (wide)
+              Row(
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: AppTextField(
+                      icon: Icons.qr_code_rounded,
+                      label: 'BarCode',
+                      labelWidth: labelW,
+                      controller: barcodeController,
+                    ),
+                  ),
+                  const SizedBox(width: AppSizes.spaceLg),
+                  Expanded(
+                    flex: 2,
+                    child: AppTextField(
+                      icon: Icons.tag_rounded,
+                      label: 'CODE',
+                      labelWidth: 86,
+                      controller: codeController,
+                    ),
+                  ),
+                ],
+              )
+            else ...[
+              AppTextField(
+                icon: Icons.qr_code_rounded,
+                label: 'BarCode',
+                labelWidth: labelW,
+                controller: barcodeController,
+                fieldWidth: 260,
+              ),
+              SizedBox(height: gap),
+              AppTextField(
+                icon: Icons.tag_rounded,
+                label: 'CODE',
+                labelWidth: labelW,
+                controller: codeController,
+                fieldWidth: 160,
+              ),
+            ],
+            SizedBox(height: gap),
             AppTextField(
               icon: Icons.inventory_2_rounded,
               label: 'ITEM',
               labelWidth: labelW,
               controller: itemNameController,
             ),
-            const SizedBox(height: AppSizes.spaceMd),
-            AppTextField(
-              icon: Icons.tag_rounded,
-              label: 'CODE',
-              labelWidth: labelW,
-              controller: codeController,
-              fieldWidth: 160,
-            ),
-            const SizedBox(height: AppSizes.spaceMd),
+            SizedBox(height: gap),
             Wrap(
               spacing: AppSizes.spaceMd,
               runSpacing: AppSizes.spaceXs,
@@ -210,105 +304,90 @@ class BarcodeForm extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: AppSizes.spaceMd),
-            Row(
-              children: [
-                SizedBox(
-                  width: labelW,
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.currency_rupee_rounded,
-                        size: AppSizes.masterFieldIconSize,
-                        color: posColors.cardContent,
-                      ),
-                      const SizedBox(width: AppSizes.spaceMd),
-                      Expanded(
-                        child: Text(
-                          'MRP :',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textTheme.bodyMedium?.copyWith(
-                            color: posColors.cardContent,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: AppSizes.spaceMd),
-                Flexible(
-                  child: SizedBox(
-                    width: 128,
-                    child: TextField(
-                      controller: mrpController,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      inputFormatters: [moneyFmt],
-                      textAlignVertical: TextAlignVertical.center,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurface,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      decoration: _boxDecoration(posColors, 'MRP'),
+            SizedBox(height: gap),
+            if (wide)
+              Row(
+                children: [
+                  Expanded(flex: 3, child: mrpAndRate),
+                  const SizedBox(width: AppSizes.spaceLg),
+                  Expanded(
+                    flex: 2,
+                    child: AppTextField(
+                      icon: Icons.confirmation_number_outlined,
+                      label: 'QTY',
+                      labelWidth: 86,
+                      controller: qtyController,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     ),
                   ),
-                ),
-                const SizedBox(width: AppSizes.spaceMd),
-                Flexible(
-                  child: SizedBox(
-                    width: 128,
-                    child: TextField(
-                      controller: saleRateController,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      inputFormatters: [moneyFmt],
-                      textAlignVertical: TextAlignVertical.center,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurface,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      decoration: _boxDecoration(posColors, 'Rate'),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSizes.spaceMd),
+                ],
+              )
+            else ...[
+              mrpAndRate,
+              SizedBox(height: gap),
+              AppTextField(
+                icon: Icons.confirmation_number_outlined,
+                label: 'QTY',
+                labelWidth: labelW,
+                controller: qtyController,
+                fieldWidth: 132,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              ),
+            ],
+            SizedBox(height: gap),
             AppTextField(
               icon: Icons.list_alt_rounded,
               label: 'INGREDIENTS',
               labelWidth: labelW,
               controller: ingredientsController,
-              maxLines: 2,
+              maxLines: wide ? 1 : 2,
             ),
-            const SizedBox(height: AppSizes.spaceMd),
-            AppTextField(
-              icon: Icons.event_available_rounded,
-              label: 'BEST BEFORE',
-              labelWidth: labelW,
-              controller: bestBeforeController,
-            ),
-            const SizedBox(height: AppSizes.spaceMd),
-            AppDateField(
-              icon: Icons.calendar_month_rounded,
-              label: 'DATE',
-              labelWidth: labelW,
-              fieldWidth: 196,
-              value: printDate,
-              onChanged: onDateChanged,
-            ),
-            const SizedBox(height: AppSizes.spaceMd),
-            AppTextField(
-              icon: Icons.confirmation_number_outlined,
-              label: 'QTY',
-              labelWidth: labelW,
-              controller: qtyController,
-              fieldWidth: 132,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            ),
+            SizedBox(height: gap),
+            if (wide)
+              Row(
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: AppTextField(
+                      icon: Icons.event_available_rounded,
+                      label: 'BEST BEFORE',
+                      labelWidth: labelW,
+                      controller: bestBeforeController,
+                    ),
+                  ),
+                  const SizedBox(width: AppSizes.spaceLg),
+                  Expanded(
+                    flex: 2,
+                    child: AppDateField(
+                      icon: Icons.calendar_month_rounded,
+                      label: 'DATE',
+                      labelWidth: 86,
+                      fieldWidth: double.infinity,
+                      value: printDate,
+                      onChanged: onDateChanged,
+                    ),
+                  ),
+                ],
+              )
+            else ...[
+              AppTextField(
+                icon: Icons.event_available_rounded,
+                label: 'BEST BEFORE',
+                labelWidth: labelW,
+                controller: bestBeforeController,
+              ),
+              SizedBox(height: gap),
+              AppDateField(
+                icon: Icons.calendar_month_rounded,
+                label: 'DATE',
+                labelWidth: labelW,
+                fieldWidth: 196,
+                value: printDate,
+                onChanged: onDateChanged,
+              ),
+            ],
           ],
         );
       },

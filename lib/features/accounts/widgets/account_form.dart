@@ -8,7 +8,8 @@ import '../../../core/widgets/master/app_date_field.dart';
 import '../../../core/widgets/master/app_dropdown_field.dart';
 import '../../../core/widgets/master/app_text_field.dart';
 
-/// Pure presentation form body for Account Master using responsive paired rows.
+/// Pure presentation form body for Account Master.
+/// Desktop uses a compact 3-column layout so all fields fit in one screen without scrolling.
 class AccountForm extends StatelessWidget {
   const AccountForm({
     super.key,
@@ -97,6 +98,23 @@ class AccountForm extends StatelessWidget {
     }
   }
 
+  Future<void> _pickDate(
+    BuildContext context,
+    DateTime current,
+    ValueChanged<DateTime> onChanged,
+  ) async {
+    if (readOnly) return;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: current.toLocal(),
+      firstDate: DateTime(1940),
+      lastDate: DateTime(2100),
+    );
+    if (picked != null) {
+      onChanged(DateTime.utc(picked.year, picked.month, picked.day));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final posColors = context.posColors;
@@ -104,133 +122,32 @@ class AccountForm extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final safeGroup =
         groupOptions.contains(groupName) ? groupName : groupOptions.first;
+    final moneyFormatter =
+        FilteringTextInputFormatter.allow(RegExp(r'[\d.-]'));
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final useTwoColumns = constraints.maxWidth >= 680;
-        final moneyFormatter =
-            FilteringTextInputFormatter.allow(RegExp(r'[\d.-]'));
-
-        final gstinField = AppTextField(
-          icon: Icons.receipt_long_rounded,
-          label: 'GSTIN NO',
-          labelWidth: _labelWidth,
-          controller: gstinController,
-          readOnly: readOnly,
-        );
-        final stateField = AppTextField(
-          icon: Icons.map_rounded,
-          label: 'State',
-          labelWidth: _labelWidth,
-          controller: stateController,
-          readOnly: readOnly,
-        );
-        final phoneField = AppTextField(
-          icon: Icons.phone_rounded,
-          label: 'Phone no.',
-          labelWidth: _labelWidth,
-          controller: phoneController,
-          readOnly: readOnly,
-          keyboardType: TextInputType.phone,
-        );
-        final emailField = AppTextField(
-          icon: Icons.email_outlined,
-          label: 'E-mail',
-          labelWidth: _labelWidth,
-          controller: emailController,
-          readOnly: readOnly,
-          keyboardType: TextInputType.emailAddress,
-        );
-        final cityField = AppTextField(
-          icon: Icons.location_city_rounded,
-          label: 'City',
-          labelWidth: _labelWidth,
-          controller: cityController,
-          readOnly: readOnly,
-        );
-        final pinField = AppTextField(
-          icon: Icons.pin_drop_outlined,
-          label: 'Pin Code',
-          labelWidth: _labelWidth,
-          controller: pinCodeController,
-          readOnly: readOnly,
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        );
-        final openingBalanceField = AppTextField(
-          icon: Icons.account_balance_wallet_outlined,
-          label: 'Opening Bal.',
-          labelWidth: _labelWidth,
-          controller: openingBalanceController,
-          readOnly: readOnly,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [moneyFormatter],
-        );
-        final creditLimitField = AppTextField(
-          icon: Icons.credit_score_outlined,
-          label: 'Credit Limit',
-          labelWidth: _labelWidth,
-          controller: creditLimitController,
-          readOnly: readOnly,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [moneyFormatter],
-        );
-        final discountField = AppTextField(
-          icon: Icons.percent_rounded,
-          label: 'Discount %',
-          labelWidth: _labelWidth,
-          controller: discountController,
-          readOnly: readOnly,
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        );
-        final dobField = AppDateField(
-          icon: Icons.cake_outlined,
-          label: 'D.O. Birth',
-          labelWidth: _labelWidth,
-          fieldWidth: double.infinity,
-          value: dateOfBirth,
-          readOnly: readOnly,
-          onChanged: onDateOfBirthChanged,
-        );
-        final salaryField = AppTextField(
-          icon: Icons.savings_rounded,
-          label: 'Salary',
-          labelWidth: _labelWidth,
-          controller: salaryController,
-          readOnly: readOnly,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [moneyFormatter],
-        );
-        final dojField = AppDateField(
-          icon: Icons.calendar_month_rounded,
-          label: 'D.O. Joining',
-          labelWidth: _labelWidth,
-          fieldWidth: double.infinity,
-          value: dateOfJoining,
-          readOnly: readOnly,
-          onChanged: onDateOfJoiningChanged,
-        );
+        final useCompactDesktop = constraints.maxWidth >= 660;
 
         final idAndDateBar = Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSizes.spaceLg,
-            vertical: AppSizes.spaceMd,
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSizes.spaceMd,
+            vertical: useCompactDesktop ? 5 : AppSizes.spaceMd,
           ),
           decoration: BoxDecoration(
             color: posColors.softBlueBar,
             borderRadius: BorderRadius.circular(AppSizes.radiusCard),
           ),
           child: Wrap(
-            spacing: AppSizes.spaceLg,
-            runSpacing: AppSizes.spaceMd,
+            spacing: AppSizes.spaceMd,
+            runSpacing: AppSizes.spaceSm,
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Wrap(
-                spacing: AppSizes.spaceLg,
-                runSpacing: AppSizes.spaceMd,
+                spacing: AppSizes.spaceMd,
+                runSpacing: AppSizes.spaceSm,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
@@ -241,8 +158,8 @@ class AccountForm extends StatelessWidget {
                     ),
                   ),
                   SizedBox(
-                    width: 140,
-                    height: AppSizes.masterFieldHeight,
+                    width: 120,
+                    height: useCompactDesktop ? 32 : AppSizes.masterFieldHeight,
                     child: TextField(
                       controller: idController,
                       readOnly: idReadOnly,
@@ -256,8 +173,8 @@ class AccountForm extends StatelessWidget {
                         filled: true,
                         fillColor: posColors.fieldBackground,
                         contentPadding: const EdgeInsets.symmetric(
-                          horizontal: AppSizes.spaceLg,
-                          vertical: 10,
+                          horizontal: AppSizes.spaceMd,
+                          vertical: 8,
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius:
@@ -273,24 +190,24 @@ class AccountForm extends StatelessWidget {
                     ),
                   ),
                   SizedBox(
-                    height: AppSizes.masterFieldHeight,
+                    height: useCompactDesktop ? 32 : AppSizes.masterFieldHeight,
                     child: FilledButton.icon(
                       onPressed: onLookup,
                       style: FilledButton.styleFrom(
                         backgroundColor: posColors.accent,
                         foregroundColor: posColors.onHeader,
                         padding: const EdgeInsets.symmetric(
-                          horizontal: AppSizes.spaceXl,
+                          horizontal: AppSizes.spaceLg,
                         ),
                         shape: RoundedRectangleBorder(
                           borderRadius:
                               BorderRadius.circular(AppSizes.masterFieldRadius),
                         ),
                       ),
-                      icon: const Icon(Icons.search_rounded, size: 18),
+                      icon: const Icon(Icons.search_rounded, size: 17),
                       label: Text(
                         'Lookup [F2]',
-                        style: textTheme.bodyMedium?.copyWith(
+                        style: textTheme.bodySmall?.copyWith(
                           color: posColors.onHeader,
                           fontWeight: FontWeight.w700,
                         ),
@@ -300,7 +217,7 @@ class AccountForm extends StatelessWidget {
                 ],
               ),
               SizedBox(
-                height: AppSizes.masterFieldHeight,
+                height: useCompactDesktop ? 32 : AppSizes.masterFieldHeight,
                 child: Material(
                   color: posColors.fieldBackground,
                   shape: RoundedRectangleBorder(
@@ -313,22 +230,22 @@ class AccountForm extends StatelessWidget {
                     onTap: readOnly ? null : () => _pickEntryDate(context),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: AppSizes.spaceLg,
+                        horizontal: AppSizes.spaceMd,
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
                             _dateFormat.format(entryDate.toLocal()),
-                            style: textTheme.bodyMedium?.copyWith(
+                            style: textTheme.bodySmall?.copyWith(
                               color: colorScheme.onSurface,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          const SizedBox(width: AppSizes.spaceMd),
+                          const SizedBox(width: AppSizes.spaceSm),
                           Icon(
                             Icons.calendar_month_outlined,
-                            size: 18,
+                            size: 16,
                             color: readOnly
                                 ? colorScheme.onSurfaceVariant
                                 : posColors.accent,
@@ -343,91 +260,16 @@ class AccountForm extends StatelessWidget {
           ),
         );
 
-        final pictureSection = Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(left: _labelWidth + 8),
-                    child: InkWell(
-                      onTap: readOnly ? null : () => onLeftChanged(!isLeft),
-                      borderRadius: BorderRadius.circular(AppSizes.radiusSm),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Checkbox(
-                            value: isLeft,
-                            visualDensity: VisualDensity.compact,
-                            onChanged: readOnly
-                                ? null
-                                : (val) => onLeftChanged(val ?? false),
-                          ),
-                          Text(
-                            'Left',
-                            style: textTheme.bodyMedium?.copyWith(
-                              color: posColors.cardContent,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: AppSizes.spaceXs),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: AppTextField(
-                          icon: Icons.image_outlined,
-                          label: 'Picture',
-                          labelWidth: _labelWidth,
-                          controller: pictureController,
-                          readOnly: readOnly,
-                          hintText: 'No file selected',
-                        ),
-                      ),
-                      const SizedBox(width: AppSizes.spaceMd),
-                      SizedBox(
-                        height: AppSizes.masterFieldHeight,
-                        child: FilledButton.icon(
-                          onPressed: readOnly ? null : onSelectFile,
-                          style: FilledButton.styleFrom(
-                            backgroundColor: posColors.exitBg,
-                            foregroundColor: posColors.exitContent,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSizes.spaceLg,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                AppSizes.masterFieldRadius,
-                              ),
-                            ),
-                          ),
-                          icon: const Icon(Icons.folder_open_rounded, size: 18),
-                          label: Text(
-                            'Select File',
-                            style: textTheme.bodySmall?.copyWith(
-                              color: posColors.exitContent,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            if (useTwoColumns) ...[
-              const SizedBox(width: AppSizes.spaceXl),
-              _PicturePreviewBox(picturePath: pictureController.text),
-            ],
-          ],
-        );
+        if (useCompactDesktop) {
+          return _buildCompactDesktop(
+            context: context,
+            idAndDateBar: idAndDateBar,
+            safeGroup: safeGroup,
+            moneyFormatter: moneyFormatter,
+          );
+        }
 
+        // Mobile / narrow tablet stacked scrollable layout
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -449,7 +291,7 @@ class AccountForm extends StatelessWidget {
               icon: Icons.account_balance_rounded,
               label: 'Group',
               labelWidth: _labelWidth,
-              fieldWidth: useTwoColumns ? 380 : 220,
+              fieldWidth: 220,
               value: safeGroup,
               items: groupOptions,
               labelBuilder: (item) => item,
@@ -465,106 +307,757 @@ class AccountForm extends StatelessWidget {
               readOnly: readOnly,
             ),
             const SizedBox(height: AppSizes.spaceMd),
-            if (useTwoColumns) ...[
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: gstinField),
-                  const SizedBox(width: AppSizes.spaceXl),
-                  Expanded(child: stateField),
-                ],
-              ),
-              const SizedBox(height: AppSizes.spaceMd),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: phoneField),
-                  const SizedBox(width: AppSizes.spaceXl),
-                  Expanded(child: emailField),
-                ],
-              ),
-              const SizedBox(height: AppSizes.spaceMd),
-              AppTextField(
-                icon: Icons.local_shipping_outlined,
-                label: 'Transport / Vehicle',
-                labelWidth: _labelWidth,
-                controller: transportController,
-                readOnly: readOnly,
-              ),
-              const SizedBox(height: AppSizes.spaceMd),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: cityField),
-                  const SizedBox(width: AppSizes.spaceXl),
-                  Expanded(child: pinField),
-                ],
-              ),
-              const SizedBox(height: AppSizes.spaceMd),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: openingBalanceField),
-                  const SizedBox(width: AppSizes.spaceXl),
-                  Expanded(child: creditLimitField),
-                ],
-              ),
-              const SizedBox(height: AppSizes.spaceMd),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: discountField),
-                  const SizedBox(width: AppSizes.spaceXl),
-                  Expanded(child: dobField),
-                ],
-              ),
-              const SizedBox(height: AppSizes.spaceMd),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: salaryField),
-                  const SizedBox(width: AppSizes.spaceXl),
-                  Expanded(child: dojField),
-                ],
-              ),
-            ] else ...[
-              gstinField,
-              const SizedBox(height: AppSizes.spaceMd),
-              stateField,
-              const SizedBox(height: AppSizes.spaceMd),
-              phoneField,
-              const SizedBox(height: AppSizes.spaceMd),
-              emailField,
-              const SizedBox(height: AppSizes.spaceMd),
-              AppTextField(
-                icon: Icons.local_shipping_outlined,
-                label: 'Transport / Vehicle',
-                labelWidth: _labelWidth,
-                controller: transportController,
-                readOnly: readOnly,
-              ),
-              const SizedBox(height: AppSizes.spaceMd),
-              cityField,
-              const SizedBox(height: AppSizes.spaceMd),
-              pinField,
-              const SizedBox(height: AppSizes.spaceMd),
-              openingBalanceField,
-              const SizedBox(height: AppSizes.spaceMd),
-              creditLimitField,
-              const SizedBox(height: AppSizes.spaceMd),
-              discountField,
-              const SizedBox(height: AppSizes.spaceMd),
-              dobField,
-              const SizedBox(height: AppSizes.spaceMd),
-              salaryField,
-              const SizedBox(height: AppSizes.spaceMd),
-              dojField,
-            ],
+            AppTextField(
+              icon: Icons.receipt_long_rounded,
+              label: 'GSTIN NO',
+              labelWidth: _labelWidth,
+              controller: gstinController,
+              readOnly: readOnly,
+            ),
             const SizedBox(height: AppSizes.spaceMd),
-            pictureSection,
+            AppTextField(
+              icon: Icons.map_rounded,
+              label: 'State',
+              labelWidth: _labelWidth,
+              controller: stateController,
+              readOnly: readOnly,
+            ),
+            const SizedBox(height: AppSizes.spaceMd),
+            AppTextField(
+              icon: Icons.phone_rounded,
+              label: 'Phone no.',
+              labelWidth: _labelWidth,
+              controller: phoneController,
+              readOnly: readOnly,
+              keyboardType: TextInputType.phone,
+            ),
+            const SizedBox(height: AppSizes.spaceMd),
+            AppTextField(
+              icon: Icons.email_outlined,
+              label: 'E-mail',
+              labelWidth: _labelWidth,
+              controller: emailController,
+              readOnly: readOnly,
+              keyboardType: TextInputType.emailAddress,
+            ),
+            const SizedBox(height: AppSizes.spaceMd),
+            AppTextField(
+              icon: Icons.local_shipping_outlined,
+              label: 'Transport / Vehicle',
+              labelWidth: _labelWidth,
+              controller: transportController,
+              readOnly: readOnly,
+            ),
+            const SizedBox(height: AppSizes.spaceMd),
+            AppTextField(
+              icon: Icons.location_city_rounded,
+              label: 'City',
+              labelWidth: _labelWidth,
+              controller: cityController,
+              readOnly: readOnly,
+            ),
+            const SizedBox(height: AppSizes.spaceMd),
+            AppTextField(
+              icon: Icons.pin_drop_outlined,
+              label: 'Pin Code',
+              labelWidth: _labelWidth,
+              controller: pinCodeController,
+              readOnly: readOnly,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            ),
+            const SizedBox(height: AppSizes.spaceMd),
+            AppTextField(
+              icon: Icons.account_balance_wallet_outlined,
+              label: 'Opening Bal.',
+              labelWidth: _labelWidth,
+              controller: openingBalanceController,
+              readOnly: readOnly,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [moneyFormatter],
+            ),
+            const SizedBox(height: AppSizes.spaceMd),
+            AppTextField(
+              icon: Icons.credit_score_outlined,
+              label: 'Credit Limit',
+              labelWidth: _labelWidth,
+              controller: creditLimitController,
+              readOnly: readOnly,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [moneyFormatter],
+            ),
+            const SizedBox(height: AppSizes.spaceMd),
+            AppTextField(
+              icon: Icons.percent_rounded,
+              label: 'Discount %',
+              labelWidth: _labelWidth,
+              controller: discountController,
+              readOnly: readOnly,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            ),
+            const SizedBox(height: AppSizes.spaceMd),
+            AppDateField(
+              icon: Icons.cake_outlined,
+              label: 'D.O. Birth',
+              labelWidth: _labelWidth,
+              fieldWidth: double.infinity,
+              value: dateOfBirth,
+              readOnly: readOnly,
+              onChanged: onDateOfBirthChanged,
+            ),
+            const SizedBox(height: AppSizes.spaceMd),
+            AppTextField(
+              icon: Icons.savings_rounded,
+              label: 'Salary',
+              labelWidth: _labelWidth,
+              controller: salaryController,
+              readOnly: readOnly,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [moneyFormatter],
+            ),
+            const SizedBox(height: AppSizes.spaceMd),
+            AppDateField(
+              icon: Icons.calendar_month_rounded,
+              label: 'D.O. Joining',
+              labelWidth: _labelWidth,
+              fieldWidth: double.infinity,
+              value: dateOfJoining,
+              readOnly: readOnly,
+              onChanged: onDateOfJoiningChanged,
+            ),
+            const SizedBox(height: AppSizes.spaceMd),
+            InkWell(
+              onTap: readOnly ? null : () => onLeftChanged(!isLeft),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Checkbox(
+                    value: isLeft,
+                    visualDensity: VisualDensity.compact,
+                    onChanged: readOnly
+                        ? null
+                        : (val) => onLeftChanged(val ?? false),
+                  ),
+                  Text(
+                    'Left',
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: posColors.cardContent,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSizes.spaceXs),
+            Row(
+              children: [
+                Expanded(
+                  child: AppTextField(
+                    icon: Icons.image_outlined,
+                    label: 'Picture',
+                    labelWidth: _labelWidth,
+                    controller: pictureController,
+                    readOnly: readOnly,
+                    hintText: 'No file selected',
+                  ),
+                ),
+                const SizedBox(width: AppSizes.spaceSm),
+                SizedBox(
+                  height: AppSizes.masterFieldHeight,
+                  child: FilledButton.icon(
+                    onPressed: readOnly ? null : onSelectFile,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: posColors.exitBg,
+                      foregroundColor: posColors.exitContent,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSizes.spaceMd,
+                      ),
+                    ),
+                    icon: const Icon(Icons.folder_open_rounded, size: 16),
+                    label: const Text('Select'),
+                  ),
+                ),
+              ],
+            ),
           ],
         );
       },
+    );
+  }
+
+  Widget _buildCompactDesktop({
+    required BuildContext context,
+    required Widget idAndDateBar,
+    required String safeGroup,
+    required TextInputFormatter moneyFormatter,
+  }) {
+    final posColors = context.posColors;
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    const gap = 6.0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        idAndDateBar,
+        const SizedBox(height: gap),
+        Row(
+          children: [
+            Expanded(
+              flex: 3,
+              child: _CompactAccountField(
+                label: 'Name *',
+                labelWidth: 82,
+                controller: nameController,
+                focusNode: nameFocusNode,
+                readOnly: readOnly,
+                errorText: nameError,
+                onChanged: onNameChanged,
+              ),
+            ),
+            const SizedBox(width: AppSizes.spaceMd),
+            Expanded(
+              flex: 2,
+              child: _CompactDropdownField(
+                label: 'Group',
+                labelWidth: 52,
+                value: safeGroup,
+                items: groupOptions,
+                readOnly: readOnly,
+                onChanged: onGroupChanged,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: gap),
+        Row(
+          children: [
+            Expanded(
+              flex: 3,
+              child: _CompactAccountField(
+                label: 'Address',
+                labelWidth: 82,
+                controller: addressController,
+                readOnly: readOnly,
+              ),
+            ),
+            const SizedBox(width: AppSizes.spaceMd),
+            Expanded(
+              flex: 2,
+              child: _CompactAccountField(
+                label: 'Transport',
+                labelWidth: 70,
+                controller: transportController,
+                readOnly: readOnly,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: gap),
+        Row(
+          children: [
+            Expanded(
+              child: _CompactAccountField(
+                label: 'GSTIN NO',
+                labelWidth: 82,
+                controller: gstinController,
+                readOnly: readOnly,
+              ),
+            ),
+            const SizedBox(width: AppSizes.spaceMd),
+            Expanded(
+              child: _CompactAccountField(
+                label: 'State',
+                labelWidth: 52,
+                controller: stateController,
+                readOnly: readOnly,
+              ),
+            ),
+            const SizedBox(width: AppSizes.spaceMd),
+            Expanded(
+              child: _CompactAccountField(
+                label: 'City',
+                labelWidth: 44,
+                controller: cityController,
+                readOnly: readOnly,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: gap),
+        Row(
+          children: [
+            Expanded(
+              child: _CompactAccountField(
+                label: 'Phone no.',
+                labelWidth: 82,
+                controller: phoneController,
+                readOnly: readOnly,
+                keyboardType: TextInputType.phone,
+              ),
+            ),
+            const SizedBox(width: AppSizes.spaceMd),
+            Expanded(
+              child: _CompactAccountField(
+                label: 'E-mail',
+                labelWidth: 52,
+                controller: emailController,
+                readOnly: readOnly,
+                keyboardType: TextInputType.emailAddress,
+              ),
+            ),
+            const SizedBox(width: AppSizes.spaceMd),
+            Expanded(
+              child: _CompactAccountField(
+                label: 'Pin Code',
+                labelWidth: 64,
+                controller: pinCodeController,
+                readOnly: readOnly,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: gap),
+        Row(
+          children: [
+            Expanded(
+              child: _CompactAccountField(
+                label: 'Opening Bal.',
+                labelWidth: 88,
+                controller: openingBalanceController,
+                readOnly: readOnly,
+                textAlign: TextAlign.right,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [moneyFormatter],
+              ),
+            ),
+            const SizedBox(width: AppSizes.spaceMd),
+            Expanded(
+              child: _CompactAccountField(
+                label: 'Credit Limit',
+                labelWidth: 82,
+                controller: creditLimitController,
+                readOnly: readOnly,
+                textAlign: TextAlign.right,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [moneyFormatter],
+              ),
+            ),
+            const SizedBox(width: AppSizes.spaceMd),
+            Expanded(
+              child: _CompactAccountField(
+                label: 'Discount %',
+                labelWidth: 78,
+                controller: discountController,
+                readOnly: readOnly,
+                textAlign: TextAlign.right,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: gap),
+        Row(
+          children: [
+            Expanded(
+              child: _CompactAccountField(
+                label: 'Salary',
+                labelWidth: 88,
+                controller: salaryController,
+                readOnly: readOnly,
+                textAlign: TextAlign.right,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [moneyFormatter],
+              ),
+            ),
+            const SizedBox(width: AppSizes.spaceMd),
+            Expanded(
+              child: _CompactDateBox(
+                label: 'D.O. Birth',
+                labelWidth: 74,
+                dateText: _dateFormat.format(dateOfBirth.toLocal()),
+                readOnly: readOnly,
+                onTap: () =>
+                    _pickDate(context, dateOfBirth, onDateOfBirthChanged),
+              ),
+            ),
+            const SizedBox(width: AppSizes.spaceMd),
+            Expanded(
+              child: _CompactDateBox(
+                label: 'D.O. Join',
+                labelWidth: 68,
+                dateText: _dateFormat.format(dateOfJoining.toLocal()),
+                readOnly: readOnly,
+                onTap: () =>
+                    _pickDate(context, dateOfJoining, onDateOfJoiningChanged),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: gap),
+        Divider(height: 1, color: posColors.cardBorder),
+        const SizedBox(height: gap),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Row(
+                children: [
+                  InkWell(
+                    onTap: readOnly ? null : () => onLeftChanged(!isLeft),
+                    borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: AppSizes.spaceMd),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Checkbox(
+                            value: isLeft,
+                            visualDensity: VisualDensity.compact,
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
+                            onChanged: readOnly
+                                ? null
+                                : (val) => onLeftChanged(val ?? false),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            'Left',
+                            style: textTheme.bodySmall?.copyWith(
+                              color: readOnly
+                                  ? colorScheme.onSurfaceVariant
+                                  : posColors.cardContent,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: _CompactAccountField(
+                      label: 'Picture',
+                      labelWidth: 56,
+                      controller: pictureController,
+                      readOnly: readOnly,
+                      hintText: 'No file selected',
+                    ),
+                  ),
+                  const SizedBox(width: AppSizes.spaceSm),
+                  SizedBox(
+                    height: 30,
+                    child: FilledButton.icon(
+                      onPressed: readOnly ? null : onSelectFile,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: posColors.exitBg,
+                        foregroundColor: posColors.exitContent,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSizes.spaceMd,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            AppSizes.masterFieldRadius,
+                          ),
+                        ),
+                      ),
+                      icon: const Icon(Icons.folder_open_rounded, size: 15),
+                      label: Text(
+                        'Select File',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: posColors.exitContent,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSizes.spaceMd),
+            _PicturePreviewBox(picturePath: pictureController.text),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _CompactAccountField extends StatelessWidget {
+  const _CompactAccountField({
+    required this.label,
+    required this.labelWidth,
+    required this.controller,
+    required this.readOnly,
+    this.focusNode,
+    this.errorText,
+    this.hintText,
+    this.textAlign = TextAlign.left,
+    this.keyboardType,
+    this.inputFormatters,
+    this.onChanged,
+  });
+
+  final String label;
+  final double labelWidth;
+  final TextEditingController controller;
+  final bool readOnly;
+  final FocusNode? focusNode;
+  final String? errorText;
+  final String? hintText;
+  final TextAlign textAlign;
+  final TextInputType? keyboardType;
+  final List<TextInputFormatter>? inputFormatters;
+  final ValueChanged<String>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final posColors = context.posColors;
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Row(
+      children: [
+        SizedBox(
+          width: labelWidth,
+          child: Text(
+            '$label :',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: textTheme.bodySmall?.copyWith(
+              color: posColors.cardContent,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        const SizedBox(width: 4),
+        Expanded(
+          child: SizedBox(
+            height: errorText == null ? 30 : null,
+            child: TextField(
+              controller: controller,
+              focusNode: focusNode,
+              readOnly: readOnly,
+              textAlign: textAlign,
+              textAlignVertical: TextAlignVertical.center,
+              keyboardType: keyboardType,
+              inputFormatters: inputFormatters,
+              onChanged: onChanged,
+              style: textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurface,
+                fontWeight: FontWeight.w600,
+              ),
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: hintText,
+                errorText: errorText,
+                filled: true,
+                fillColor: readOnly
+                    ? posColors.fieldReadOnlyBackground
+                    : posColors.fieldBackground,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: AppSizes.spaceSm,
+                  vertical: 7,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius:
+                      BorderRadius.circular(AppSizes.masterFieldRadius),
+                  borderSide: BorderSide(color: posColors.fieldBorder),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius:
+                      BorderRadius.circular(AppSizes.masterFieldRadius),
+                  borderSide: BorderSide(
+                    color: readOnly ? posColors.fieldBorder : posColors.accent,
+                    width: readOnly ? 1 : 1.5,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _CompactDropdownField extends StatelessWidget {
+  const _CompactDropdownField({
+    required this.label,
+    required this.labelWidth,
+    required this.value,
+    required this.items,
+    required this.readOnly,
+    required this.onChanged,
+  });
+
+  final String label;
+  final double labelWidth;
+  final String value;
+  final List<String> items;
+  final bool readOnly;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final posColors = context.posColors;
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Row(
+      children: [
+        SizedBox(
+          width: labelWidth,
+          child: Text(
+            '$label :',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: textTheme.bodySmall?.copyWith(
+              color: posColors.cardContent,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        const SizedBox(width: 4),
+        Expanded(
+          child: Container(
+            height: 30,
+            padding: const EdgeInsets.symmetric(horizontal: AppSizes.spaceSm),
+            decoration: BoxDecoration(
+              color: readOnly
+                  ? posColors.fieldReadOnlyBackground
+                  : posColors.fieldBackground,
+              borderRadius: BorderRadius.circular(AppSizes.masterFieldRadius),
+              border: Border.all(color: posColors.fieldBorder),
+            ),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                value: value,
+                isExpanded: true,
+                isDense: true,
+                dropdownColor: colorScheme.surface,
+                icon: Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  size: 16,
+                  color: readOnly
+                      ? colorScheme.onSurfaceVariant
+                      : posColors.cardContent,
+                ),
+                style: textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurface,
+                  fontWeight: FontWeight.w600,
+                ),
+                items: [
+                  for (final item in items)
+                    DropdownMenuItem(
+                      value: item,
+                      child: Text(item, overflow: TextOverflow.ellipsis),
+                    ),
+                ],
+                onChanged: readOnly
+                    ? null
+                    : (next) {
+                        if (next != null) onChanged(next);
+                      },
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _CompactDateBox extends StatelessWidget {
+  const _CompactDateBox({
+    required this.label,
+    required this.labelWidth,
+    required this.dateText,
+    required this.readOnly,
+    required this.onTap,
+  });
+
+  final String label;
+  final double labelWidth;
+  final String dateText;
+  final bool readOnly;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final posColors = context.posColors;
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Row(
+      children: [
+        SizedBox(
+          width: labelWidth,
+          child: Text(
+            '$label :',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: textTheme.bodySmall?.copyWith(
+              color: posColors.cardContent,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        const SizedBox(width: 4),
+        Expanded(
+          child: Material(
+            color: readOnly
+                ? posColors.fieldReadOnlyBackground
+                : posColors.fieldBackground,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppSizes.masterFieldRadius),
+              side: BorderSide(color: posColors.fieldBorder),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: readOnly ? null : onTap,
+              child: SizedBox(
+                height: 30,
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: AppSizes.spaceSm),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          dateText,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurface,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        Icons.calendar_month_outlined,
+                        size: 14,
+                        color: readOnly
+                            ? colorScheme.onSurfaceVariant
+                            : posColors.accent,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -582,9 +1075,9 @@ class _PicturePreviewBox extends StatelessWidget {
     final hasFile = picturePath.trim().isNotEmpty;
 
     return Container(
-      width: 132,
-      height: 86,
-      padding: const EdgeInsets.all(AppSizes.spaceMd),
+      width: 92,
+      height: 54,
+      padding: const EdgeInsets.all(AppSizes.spaceXs),
       decoration: BoxDecoration(
         color: posColors.fieldReadOnlyBackground,
         borderRadius: BorderRadius.circular(AppSizes.masterFieldRadius),
@@ -595,10 +1088,9 @@ class _PicturePreviewBox extends StatelessWidget {
         children: [
           Icon(
             hasFile ? Icons.image_rounded : Icons.person_outline_rounded,
-            size: 28,
+            size: 20,
             color: hasFile ? posColors.accent : colorScheme.onSurfaceVariant,
           ),
-          const SizedBox(height: AppSizes.spaceXs),
           Text(
             hasFile ? picturePath.trim() : 'No Picture',
             maxLines: 1,
