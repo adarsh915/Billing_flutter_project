@@ -19,6 +19,7 @@ class MasterScaffold extends StatelessWidget {
     required this.lookupPanel,
     required this.isLookupOpen,
     required this.onDismissLookup,
+    this.formScrollable = true,
   });
 
   final IconData titleIcon;
@@ -31,6 +32,7 @@ class MasterScaffold extends StatelessWidget {
   final Widget lookupPanel;
   final bool isLookupOpen;
   final VoidCallback onDismissLookup;
+  final bool formScrollable;
 
   @override
   Widget build(BuildContext context) {
@@ -89,11 +91,20 @@ class MasterScaffold extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             Expanded(
-                              child: SingleChildScrollView(
-                                padding:
-                                    const EdgeInsets.all(AppSizes.spaceXl),
-                                child: formBody,
-                              ),
+                              child: formScrollable
+                                  ? SingleChildScrollView(
+                                      padding: const EdgeInsets.all(
+                                        AppSizes.spaceXl,
+                                      ),
+                                      child: formBody,
+                                    )
+                                  : Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: AppSizes.spaceLg,
+                                        vertical: AppSizes.spaceMd,
+                                      ),
+                                      child: formBody,
+                                    ),
                             ),
                             Container(
                               width: 1,

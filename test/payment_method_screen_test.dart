@@ -47,7 +47,7 @@ void main() {
     expect(find.text('Manage Payment Methods'), findsOneWidget);
     expect(find.text('Payment Code :'), findsOneWidget);
     expect(find.text('Payment Mode :'), findsOneWidget);
-    expect(find.text('Accepted :'), findsOneWidget);
+    expect(find.text('Exempted :'), findsOneWidget);
     expect(find.text('Paytm'), findsWidgets);
     expect(find.text('Cash'), findsOneWidget);
     expect(find.text('LOOK-UP'), findsOneWidget);

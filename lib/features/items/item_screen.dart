@@ -568,6 +568,7 @@ class _ItemScreenState extends ConsumerState<ItemScreen> {
               titleIcon: Icons.inventory_2_rounded,
               title: 'Item Master',
               subtitle: 'Manage Items',
+              formScrollable: false,
               formBody: formBody,
               actions: [
                 MasterActionButton(

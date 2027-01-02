@@ -45,7 +45,7 @@ void main() {
 
     expect(find.text('Department Master'), findsOneWidget);
     expect(find.text('Manage Departments'), findsOneWidget);
-    expect(find.text('Group Code :'), findsOneWidget);
+    expect(find.text('Department Code :'), findsOneWidget);
     expect(find.text('DEPARTMENT * :'), findsOneWidget);
     expect(find.text('Kitchen Printer Name :'), findsOneWidget);
     expect(find.text('Print Your Number :'), findsOneWidget);

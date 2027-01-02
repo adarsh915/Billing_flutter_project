@@ -67,7 +67,7 @@ class PaymentMethodForm extends StatelessWidget {
             const SizedBox(height: AppSizes.spaceLg),
             AppDropdownField<bool>(
               icon: Icons.verified_outlined,
-              label: 'Accepted',
+              label: 'Exempted',
               labelWidth: labelW,
               fieldWidth: 96,
               value: isAccepted,

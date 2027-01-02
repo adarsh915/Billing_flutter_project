@@ -91,7 +91,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Rights dialog and branch lookup work cleanly', (tester) async {
+  testWidgets('Rights button and branch lookup work cleanly', (tester) async {
     const size = Size(1280, 720);
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
@@ -105,9 +105,13 @@ void main() {
 
     await tester.tap(find.textContaining('Rights ('));
     await tester.pumpAndSettle();
-    expect(find.text('POS Billing'), findsOneWidget);
-    await tester.tap(find.text('Close'));
-    await tester.pumpAndSettle();
+    expect(find.text('POS Billing'), findsNothing);
+    expect(
+      find.text(
+        'User Rights page is available under Utilities → User Rights.',
+      ),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('?'));
     await tester.pumpAndSettle();

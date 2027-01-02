@@ -10,6 +10,7 @@ import '../../core/theme/app_sizes.dart';
 import '../../core/utils/money.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/item_help_dialog.dart';
+import '../../core/widgets/item_touch_lookup_dialog.dart';
 import '../../core/widgets/loading_state.dart';
 import '../../data/models/pos_item.dart';
 import 'providers/combo_provider.dart';
@@ -44,6 +45,23 @@ class _ComboScreenState extends ConsumerState<ComboScreen> {
           duration: const Duration(seconds: 2),
         ),
       );
+  }
+
+  Future<void> _openTouchAddItem(List<PosItem> catalog) async {
+    final chosen = await ItemTouchLookupDialog.show(
+      context,
+      items: catalog,
+      initialSelectedId: _itemCodeController.text.trim().isEmpty
+          ? null
+          : _itemCodeController.text.trim(),
+      onPrint: (item) => _showMessage(
+        'Queued item details print for ${item.name} (${item.id}).',
+      ),
+    );
+    if (chosen == null || !mounted) return;
+    _itemCodeController.text = chosen.id;
+    ref.read(comboDraftProvider.notifier).addItem(chosen);
+    _showMessage('Added ${chosen.name} to combo.');
   }
 
   Future<void> _openItemHelp(List<PosItem> catalog) async {
@@ -343,6 +361,14 @@ class _ComboScreenState extends ConsumerState<ComboScreen> {
                             runSpacing: AppSizes.spaceSm,
                             children: [
                               _BottomActionTile(
+                                key: const ValueKey('combo_add_btn'),
+                                icon: Icons.add_circle_rounded,
+                                label: 'Add',
+                                bgColor: posColors.addBg,
+                                fgColor: posColors.addIcon,
+                                onTap: () => _openTouchAddItem(catalog),
+                              ),
+                              _BottomActionTile(
                                 icon: Icons.save_rounded,
                                 label: 'Save',
                                 bgColor: posColors.saveBg,
@@ -417,6 +443,7 @@ class _ComboScreenState extends ConsumerState<ComboScreen> {
 
 class _BottomActionTile extends StatelessWidget {
   const _BottomActionTile({
+    super.key,
     required this.icon,
     required this.label,
     required this.bgColor,
